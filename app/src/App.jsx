@@ -148,6 +148,7 @@ function App() {
   const [modalMode, setModalMode] = useState('register')
   const [pageEventId, setPageEventId] = useState(getRouteEventId)
   const [expandedCompetitionType, setExpandedCompetitionType] = useState(null)
+  const [flippedCompetitionId, setFlippedCompetitionId] = useState(null)
   const [hoveredEventId, setHoveredEventId] = useState(null)
   const [focusedEventId, setFocusedEventId] = useState(null)
   const [selectedBackgroundId, setSelectedBackgroundId] = useState(null)
@@ -273,32 +274,60 @@ function App() {
               key={group.id}
               aria-label={group.title}
             >
-              {group.competitions.map((competition, index) => (
-                <article className="competition-event-card" key={competition.title}>
-                  <div className="competition-event-art">
-                    <img src={competition.image} alt={`${competition.title} competition`} />
-                    <span>{group.title}</span>
-                  </div>
-                  <div className="competition-event-details">
-                    <div className="competition-event-heading">
-                      <span className="competition-entry-index">{String(index + 1).padStart(2, '0')}</span>
-                      <h2>{competition.title}</h2>
+              {group.competitions.map((competition, index) => {
+                const competitionId = `${group.id}-${index}`
+                const isFlipped = flippedCompetitionId === competitionId
+                return (
+                  <article
+                    className={`competition-event-card${isFlipped ? ' is-flipped' : ''}`}
+                    style={{ animationDelay: `${650 + index * 110}ms` }}
+                    key={competition.title}
+                    tabIndex={0}
+                    aria-label={`${competition.title}. Hover or press Enter to view details.`}
+                    onClick={() => setFlippedCompetitionId((current) => current === competitionId ? null : competitionId)}
+                    onMouseLeave={() => setFlippedCompetitionId((current) => current === competitionId ? null : current)}
+                    onKeyDown={(keyEvent) => {
+                      if (keyEvent.target === keyEvent.currentTarget && (keyEvent.key === 'Enter' || keyEvent.key === ' ')) {
+                        keyEvent.preventDefault()
+                        setFlippedCompetitionId((current) => current === competitionId ? null : competitionId)
+                      }
+                    }}
+                  >
+                    <div className="competition-card-inner">
+                      <div className="competition-card-face competition-card-front">
+                        <div className="competition-event-art">
+                          <img src={competition.image} alt={`${competition.title} competition`} />
+                          <span>{group.title}</span>
+                        </div>
+                        <div className="competition-card-front-copy">
+                          <span className="competition-entry-index">EVENT {String(index + 1).padStart(2, '0')}</span>
+                          <h2>{competition.title}</h2>
+                          <span className="competition-flip-hint">Hover to reveal details <span aria-hidden="true">↻</span></span>
+                        </div>
+                      </div>
+                      <div className="competition-card-face competition-card-back">
+                        <span className="competition-entry-index">{group.title} · EVENT {String(index + 1).padStart(2, '0')}</span>
+                        <h2>{competition.title}</h2>
+                        <p>{competition.description}</p>
+                        <button
+                          className="submit-button competition-register-button"
+                          type="button"
+                          onClick={(clickEvent) => {
+                            clickEvent.stopPropagation()
+                            openRegistration({
+                              ...pageEvent,
+                              id: `${pageEvent.id}-${group.id}-${index + 1}`,
+                              title: competition.title,
+                            })
+                          }}
+                        >
+                          Register
+                        </button>
+                      </div>
                     </div>
-                    <p>{competition.description}</p>
-                    <button
-                      className="submit-button competition-register-button"
-                      type="button"
-                      onClick={() => openRegistration({
-                        ...pageEvent,
-                        id: `${pageEvent.id}-${group.id}-${index + 1}`,
-                        title: competition.title,
-                      })}
-                    >
-                      Register
-                    </button>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                )
+              })}
             </section>
           ))}
         </section>
