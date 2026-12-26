@@ -106,7 +106,11 @@ function App() {
           const isRegistered = registeredIds.includes(event.id)
 
           return (
-            <article className={`event-card event-card--${event.theme}`} key={event.id}>
+            <article
+              className={`event-card event-card--${event.theme}`}
+              key={event.id}
+              style={{ '--event-art': `url("${event.poster}")` }}
+            >
               <div className="event-visual poster-visual">
                 <span className="category-pill">{event.category}</span>
                 <div className="date-badge">
