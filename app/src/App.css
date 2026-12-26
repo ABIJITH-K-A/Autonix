@@ -170,24 +170,20 @@
 .hero-section h1 {
   margin: 0;
   color: #f5f6f7;
-  font-size: clamp(42px, 7vw, 78px);
+  font-size: clamp(42px, 7vw, 72px);
   line-height: 0.98;
   font-weight: 950;
-  letter-spacing: -4px;
-  text-transform: uppercase;
-}
-
-.hero-section h1 span {
-  color: #ff4d37;
-  font-style: italic;
+  letter-spacing: -3px;
 }
 
 .hero-copy {
   max-width: 460px;
-  margin: 18px 0 0;
+  margin: 14px 0 0;
   color: #a1a7b0;
-  font-size: 15px;
+  font-size: 11px;
   line-height: 1.6;
+  font-weight: 750;
+  letter-spacing: 1px;
 }
 
 .hero-stamp {
@@ -759,7 +755,7 @@
   }
 
   .hero-section h1 {
-    letter-spacing: -2.5px;
+    letter-spacing: -1.2px;
   }
 
   .hero-stamp {
@@ -797,13 +793,15 @@
   }
 
   .hero-section h1 {
-    max-width: 310px;
-    font-size: clamp(40px, 12vw, 54px);
+    max-width: 340px;
+    font-size: clamp(36px, 10vw, 48px);
+    letter-spacing: -2px;
   }
 
   .hero-copy {
     max-width: 300px;
-    font-size: 14px;
+    font-size: 10px;
+    letter-spacing: 0.7px;
   }
 
   .hero-stamp {

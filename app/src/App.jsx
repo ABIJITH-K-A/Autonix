@@ -109,8 +109,8 @@ function App() {
       <section className="hero-section">
         <div className="hero-copy-block">
           <p className="eyebrow"><span className="eyebrow-line" /> AEA · AUTOMOBILE ENGINEERING ASSOCIATION</p>
-          <h1>Built for the <span>fast lane.</span></h1>
-          <p className="hero-copy">Two events. One starting grid. Find your next challenge and make it count.</p>
+          <h1>PUT YOUR SKILLS TO THE TEST</h1>
+          <p className="hero-copy">AND FIND OUT HOW WELL YOUR KNOWLEDGE HOLDS UP AGAINST REAL-WORLD CHALLENGES.</p>
         </div>
         <div className="hero-stamp" aria-label="Two events, one season">
           <span>2027</span>
