@@ -157,6 +157,7 @@ function App() {
   const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId || pageEventId
   const activeBackgroundEvent = events.find((event) => event.id === activeBackgroundId)
   const pageEvent = events.find((event) => event.id === pageEventId)
+  const activeCompetitionGroups = pageEvent?.id === 'zakara-2t' ? zakaraCompetitionGroups : competitionGroups
 
   useEffect(() => {
     document.body.style.overflow = activeEvent ? 'hidden' : ''
@@ -171,6 +172,7 @@ function App() {
       setPageEventId(routeEventId)
       setSelectedBackgroundId(routeEventId)
       setExpandedCompetitionType(null)
+      setFlippedCompetitionId(null)
     }
 
     window.addEventListener('popstate', syncRoute)
@@ -184,11 +186,12 @@ function App() {
   }
 
   function openEventDetails(event) {
-    if (event.id === 'autonix-2027') {
+    if (event.id === 'autonix-2027' || event.id === 'zakara-2t') {
       window.history.pushState({}, '', `/events/${event.id}`)
       setPageEventId(event.id)
       setSelectedBackgroundId(event.id)
       setExpandedCompetitionType(null)
+      setFlippedCompetitionId(null)
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
@@ -202,6 +205,7 @@ function App() {
     setPageEventId(null)
     setSelectedBackgroundId(null)
     setExpandedCompetitionType(null)
+    setFlippedCompetitionId(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -236,7 +240,10 @@ function App() {
       </header>
 
       {pageEvent ? (
-        <section className="competition-page">
+        <section
+          className={`competition-page competition-page--${pageEvent.theme}`}
+          style={{ '--event-accent': pageEvent.theme === 'blue' ? '#338cff' : '#f04432' }}
+        >
           <button className="back-to-events" type="button" onClick={returnToEvents}>
             <span aria-hidden="true">←</span> All events
           </button>
@@ -244,11 +251,11 @@ function App() {
             <p className="eyebrow">{pageEvent.category} · AEA 2027</p>
             <h2>{pageEvent.title}</h2>
             <h1>Choose your competition</h1>
-            <p>Select a competition type to see the events and details.</p>
+            <p>Select a pack, tear it open, and pull out the event cards.</p>
           </div>
 
           <div className="competition-type-list">
-            {competitionGroups.map((group, index) => (
+            {activeCompetitionGroups.map((group, index) => (
               <button
                 className={`competition-type-card${expandedCompetitionType === group.id ? ' is-open' : ''}`}
                 type="button"
@@ -257,17 +264,25 @@ function App() {
                 aria-controls={`competition-panel-${group.id}`}
                 onClick={() => setExpandedCompetitionType((current) => current === group.id ? null : group.id)}
               >
-                <span className="competition-type-index">0{index + 1}</span>
-                <span className="competition-type-copy">
-                  <strong>{group.title}</strong>
-                  <small>{group.competitions.length} competitions</small>
+                <span className="competition-pack-art" aria-hidden="true">
+                  <img src={pageEvent.hoverArt} alt="" />
+                  <span className="competition-pack-art-label">{pageEvent.title} · 2027</span>
                 </span>
-                <span className="competition-type-chevron" aria-hidden="true">⌄</span>
+                <span className="competition-pack-flap" aria-hidden="true">
+                  <strong>AEA · RACE SEASON</strong>
+                  <small>TEAR HERE</small>
+                </span>
+                <span className="competition-pack-tearline" aria-hidden="true" />
+                <span className="competition-type-copy">
+                  <span className="competition-type-index">EVENT PACK · 0{index + 1}</span>
+                  <strong>{group.title}</strong>
+                  <small>{group.competitions.length} events inside</small>
+                </span>
               </button>
             ))}
           </div>
 
-          {competitionGroups.map((group) => expandedCompetitionType === group.id && (
+          {activeCompetitionGroups.map((group) => expandedCompetitionType === group.id && (
             <section
               className={`competition-panel competition-panel--${group.id}`}
               id={`competition-panel-${group.id}`}
@@ -275,12 +290,13 @@ function App() {
               aria-label={group.title}
             >
               {group.competitions.map((competition, index) => {
-                const competitionId = `${group.id}-${index}`
+                const competitionId = `${pageEvent.id}-${group.id}-${index}`
                 const isFlipped = flippedCompetitionId === competitionId
                 return (
                   <article
                     className={`competition-event-card${isFlipped ? ' is-flipped' : ''}`}
                     style={{ animationDelay: `${650 + index * 110}ms` }}
+                    data-theme={pageEvent.theme}
                     key={competition.title}
                     tabIndex={0}
                     aria-label={`${competition.title}. Hover or press Enter to view details.`}

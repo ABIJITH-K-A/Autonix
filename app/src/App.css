@@ -791,31 +791,167 @@
 
 .competition-type-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 230px));
+  justify-content: center;
+  gap: 42px;
+  perspective: 1000px;
 }
 
 .competition-type-card {
-  min-height: 112px;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.19);
-  border-radius: 12px;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 0.66;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--event-accent) 66%, #f4d18c);
+  border-radius: 13px;
   color: #f4f5f6;
-  background: linear-gradient(135deg, rgba(20, 27, 38, 0.94), rgba(11, 14, 20, 0.96));
+  background: linear-gradient(145deg, #ffdb91, #4a3b2b 8%, #161922 17%, #090b10 78%, color-mix(in srgb, var(--event-accent) 68%, #e8c77d));
   cursor: pointer;
   text-align: left;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+  transform-style: preserve-3d;
   transition: border-color 260ms ease, transform 300ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 260ms ease;
+}
+
+.competition-type-card::before,
+.competition-type-card::after {
+  position: absolute;
+  z-index: -1;
+  inset: 5px -4px -5px 4px;
+  border: 1px solid color-mix(in srgb, var(--event-accent) 28%, #f0d7a1);
+  border-radius: 12px;
+  background: linear-gradient(140deg, #262a32, #0b0d12);
+  content: '';
+}
+
+.competition-type-card::after {
+  inset: 9px -8px -9px 8px;
+  opacity: 0.5;
+}
+
+.competition-pack-art {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 7px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #11151d;
+}
+
+.competition-pack-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 9, 14, 0.08) 8%, rgba(7, 9, 14, 0.02) 40%, rgba(7, 9, 14, 0.92) 100%), linear-gradient(135deg, color-mix(in srgb, var(--event-accent) 28%, transparent), transparent 60%);
+  content: '';
+}
+
+.competition-pack-art img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(1.13) contrast(1.05);
+}
+
+.competition-pack-art-label {
+  position: absolute !important;
+  z-index: 1 !important;
+  right: 12px;
+  bottom: 112px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+.competition-pack-flap {
+  position: absolute !important;
+  z-index: 4 !important;
+  top: 7px;
+  right: 7px;
+  left: 7px;
+  height: 63px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--event-accent) 52%, #ffdf97);
+  border-radius: 7px 7px 2px 2px;
+  color: #fff;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--event-accent) 86%, #121720), #141720 72%);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.36);
+  transform-origin: top center;
+  backface-visibility: hidden;
+}
+
+.competition-pack-flap strong,
+.competition-pack-flap small {
+  font-size: 8px;
+  font-weight: 950;
+  letter-spacing: 1px;
+}
+
+.competition-pack-flap small {
+  color: #ffe0a2;
+  font-size: 7px;
+}
+
+.competition-pack-tearline {
+  position: absolute !important;
+  z-index: 5 !important;
+  top: 68px;
+  right: 13px;
+  left: 13px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.76);
+}
+
+.competition-type-copy {
+  position: absolute !important;
+  z-index: 2 !important;
+  right: 16px;
+  bottom: 17px;
+  left: 16px;
+  display: grid;
+  gap: 8px;
+  padding: 15px 13px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 7px;
+  background: rgba(8, 10, 15, 0.76);
+  backdrop-filter: blur(7px);
 }
 
 .competition-type-card:hover,
 .competition-type-card.is-open {
   border-color: color-mix(in srgb, var(--event-accent) 65%, #fff 35%);
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.24), 0 0 18px color-mix(in srgb, var(--event-accent) 14%, transparent);
-  transform: translateY(-2px);
+  transform: translateY(-3px) rotateZ(-1deg);
+}
+
+.competition-type-card.is-open {
+  animation: pack-launch 820ms cubic-bezier(0.2, 0.75, 0.25, 1) 430ms forwards;
+  pointer-events: none;
+}
+
+.competition-type-card.is-open .competition-pack-flap {
+  animation: pack-tear 410ms cubic-bezier(0.16, 0.8, 0.2, 1) 90ms forwards;
+}
+
+@keyframes pack-tear {
+  0% { transform: rotateX(0) translateY(0); opacity: 1; }
+  50% { transform: rotateX(-52deg) translateY(-8px); opacity: 1; }
+  100% { transform: rotateX(-112deg) translateY(-22px); opacity: 0.15; }
+}
+
+@keyframes pack-launch {
+  0% { opacity: 1; transform: translateY(-3px) scale(1); }
+  20% { opacity: 1; transform: translateY(-5px) scale(1.1); }
+  43% { opacity: 1; transform: translateY(-8px) scale(1.06); }
+  100% { opacity: 0; transform: translateY(-115vh) scale(0.82) rotate(-8deg); }
 }
 
 .competition-type-index {
@@ -849,46 +985,36 @@
   transition: transform 280ms ease;
 }
 
-.competition-type-card.is-open .competition-type-chevron {
-  transform: rotate(180deg);
-}
-
 .competition-panel {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 320px));
-  justify-content: center;
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
   margin-top: 18px;
-  transform-origin: top center;
-  animation: competition-pack-open 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-}
-
-@keyframes competition-pack-open {
-  from {
-    opacity: 0;
-    transform: translateY(-10px) rotateX(-4deg);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) rotateX(0);
-  }
+  perspective: 1000px;
 }
 
 .competition-event-card {
-  --competition-accent: #f04432;
+  --competition-accent: var(--event-accent, #f04432);
   position: relative;
   aspect-ratio: 5 / 7;
   min-height: 0;
   perspective: 1100px;
   outline: none;
+  opacity: 0;
+  animation: event-card-eject 620ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
+}
+
+@keyframes event-card-eject {
+  0% { opacity: 0; transform: translateY(-275px) rotate(-7deg) scale(0.76); }
+  62% { opacity: 1; transform: translateY(-24px) rotate(2deg) scale(1.035); }
+  100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
 }
 
 .competition-card-inner {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transition: transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition: transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1) 140ms;
 }
 
 .competition-event-card:hover .competition-card-inner,
@@ -920,14 +1046,22 @@
 .competition-card-back {
   transform: rotateY(180deg);
   padding: clamp(18px, 3vw, 26px);
-  background: radial-gradient(circle at 100% 0, rgba(240, 68, 50, 0.2), transparent 42%), linear-gradient(150deg, #28191b, #0d1016 72%);
+  background: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--competition-accent) 22%, transparent), transparent 42%), linear-gradient(150deg, color-mix(in srgb, var(--competition-accent) 18%, #171316), #0d1016 72%);
 }
 
 .competition-event-card:hover .competition-card-face,
 .competition-event-card:focus .competition-card-face,
 .competition-event-card:focus-within .competition-card-face {
   border-color: color-mix(in srgb, var(--competition-accent) 68%, #fff 32%);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36), 0 0 18px rgba(240, 68, 50, 0.14);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36), 0 0 18px color-mix(in srgb, var(--competition-accent) 22%, transparent);
+}
+
+.competition-page--blue .competition-event-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, rgba(27, 119, 255, 0.22), transparent 68%);
+  content: '';
+  pointer-events: none;
 }
 
 .competition-event-card:focus-visible .competition-card-face {
@@ -1262,15 +1396,24 @@
   }
 
   .competition-type-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 200px));
+    justify-content: center;
+    gap: 16px;
   }
 
   .competition-panel {
-    grid-template-columns: 1fr;
+    grid-auto-columns: minmax(210px, 250px);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    justify-content: start;
+    overflow-x: auto;
+    padding: 8px 4px 16px;
+    scroll-snap-type: x proximity;
   }
 
   .competition-event-card {
     min-height: 0;
+    scroll-snap-align: start;
   }
 }
 
@@ -1288,6 +1431,11 @@
     column-gap: 12px;
     padding-inline: 8px;
     border-radius: 18px;
+  }
+
+  .competition-type-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .header-logo-left {
@@ -1458,6 +1606,37 @@
 
   .hero-stamp::before {
     animation: none !important;
+  }
+
+  .competition-type-card.is-open {
+    animation: pack-launch-reduced 220ms ease forwards !important;
+    animation-delay: 0ms !important;
+  }
+
+  .competition-type-card.is-open .competition-pack-flap {
+    animation: pack-tear-reduced 120ms ease forwards !important;
+  }
+
+  .competition-card-inner {
+    transition-delay: 0ms !important;
+  }
+
+  .competition-event-card {
+    animation-name: event-card-fade;
+    animation-delay: 0ms !important;
+  }
+
+  @keyframes pack-launch-reduced {
+    to { opacity: 0; }
+  }
+
+  @keyframes pack-tear-reduced {
+    to { opacity: 0; }
+  }
+
+  @keyframes event-card-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   .event-card:hover,
