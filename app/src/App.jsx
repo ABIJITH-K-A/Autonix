@@ -289,11 +289,11 @@ function App() {
           )}
 
           <div className={`competition-type-list${expandedCompetitionType ? ' is-opening' : ''}`}>
-            {activeCompetitionGroups.map((group, index) => (
-              (() => {
-                const isSelectedPack = expandedCompetitionType === group.id
-                const isOtherPackAway = Boolean(expandedCompetitionType) && !isSelectedPack
-                return <button
+            {activeCompetitionGroups.map((group, index) => {
+              const isSelectedPack = expandedCompetitionType === group.id
+              const isOtherPackAway = Boolean(expandedCompetitionType) && !isSelectedPack
+              return (
+                <button
                   className={`competition-type-card pack-${index === 0 ? 'left' : 'right'}${isSelectedPack ? ' is-open' : ''}${isOtherPackAway ? ' is-away' : ''}`}
                   type="button"
                   key={group.id}
@@ -313,23 +313,23 @@ function App() {
                     pointerEvent.currentTarget.style.setProperty('--pack-tilt-y', '0deg')
                   }}
                 >
-                <span className="competition-pack-art" aria-hidden="true">
-                  <img src={pageEvent.hoverArt} alt="" />
-                  <span className="competition-pack-art-label">{pageEvent.title} · 2027</span>
-                </span>
-                <span className="competition-pack-flap" aria-hidden="true">
-                  <strong>AEA · RACE SEASON</strong>
-                  <small>TEAR HERE</small>
-                </span>
-                <span className="competition-pack-tearline" aria-hidden="true" />
-                <span className="competition-type-copy">
-                  <span className="competition-type-index">EVENT PACK · 0{index + 1}</span>
-                  <strong>{group.title}</strong>
-                  <small>{group.competitions.length} events inside</small>
-                </span>
+                  <span className="competition-pack-art" aria-hidden="true">
+                    <img src={pageEvent.hoverArt} alt="" />
+                    <span className="competition-pack-art-label">{pageEvent.title} · 2027</span>
+                  </span>
+                  <span className="competition-pack-flap" aria-hidden="true">
+                    <strong>AEA · RACE SEASON</strong>
+                    <small>TEAR HERE</small>
+                  </span>
+                  <span className="competition-pack-tearline" aria-hidden="true" />
+                  <span className="competition-type-copy">
+                    <span className="competition-type-index">EVENT PACK · 0{index + 1}</span>
+                    <strong>{group.title}</strong>
+                    <small>{group.competitions.length} events inside</small>
+                  </span>
                 </button>
-              })()
-            ))}
+              )
+            })}
           </div>
 
           {activeCompetitionGroups.map((group) => expandedCompetitionType === group.id && (
@@ -535,7 +535,7 @@ function App() {
           </article>
           <article className="credit-card">
             <img className="credit-logo" src="/events/ratty.png" alt="Ratty logo" />
-            <span className="credit-role">PERSON</span>
+            <span className="credit-role">FOUNDER</span>
             <h3>Ratty</h3>
             <div className="credit-links">
               <a href="https://www.linkedin.com/in/abijith-k-a-3a858737b?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noreferrer">LinkedIn</a>
@@ -544,42 +544,7 @@ function App() {
           </article>
           <article className="credit-card">
             <img className="credit-logo" src="/events/ww.jpeg" alt="WaveWalker logo" />
-            <span className="credit-role">PERSON</span>
-            <h3>WaveWalker</h3>
-            <div className="credit-links">
-              <a href="https://www.linkedin.com/in/suriya-k-s-0b7490234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href="mailto:suriyakssuriya@gmail.com">Email</a>
-            </div>
-          </article>
-        </div>
-      </footer>
-
-      <footer className="credits-section" aria-labelledby="credits-heading">
-        <div className="section-heading credits-heading">
-          <h2 id="credits-heading"><span />CREDITS</h2>
-          <p>WITH THANKS <span>/</span> 03</p>
-        </div>
-        <div className="credits-grid">
-          <article className="credit-card">
-            <img className="credit-logo" src="/events/ry.jpg" alt="RYNIX logo" />
-            <span className="credit-role">COMPANY</span>
-            <h3>RYNIX</h3>
-            <div className="credit-links">
-              <a href="mailto:tnwebrats@gmail.com">Email</a>
-            </div>
-          </article>
-          <article className="credit-card">
-            <img className="credit-logo" src="/events/ratty.png" alt="Ratty logo" />
-            <span className="credit-role">PERSON</span>
-            <h3>Ratty</h3>
-            <div className="credit-links">
-              <a href="https://www.linkedin.com/in/abijith-k-a-3a858737b?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href="mailto:abijithka2007@gmail.com">Email</a>
-            </div>
-          </article>
-          <article className="credit-card">
-            <img className="credit-logo" src="/events/ww.jpeg" alt="WaveWalker logo" />
-            <span className="credit-role">PERSON</span>
+            <span className="credit-role">CO-FOUNDER</span>
             <h3>WaveWalker</h3>
             <div className="credit-links">
               <a href="https://www.linkedin.com/in/suriya-k-s-0b7490234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer">LinkedIn</a>
