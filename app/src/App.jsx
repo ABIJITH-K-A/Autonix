@@ -6,6 +6,7 @@ const events = [
     id: 'zakara-2t',
     title: 'ZAKARA 2T',
     category: 'National Symposium',
+    theme: 'blue',
     date: 'FEB 20',
     time: '9:30 AM',
     location: 'Automobile Department',
@@ -17,6 +18,7 @@ const events = [
     id: 'autonix-2027',
     title: 'AUTONIX 2027',
     category: 'Intra College Symposium',
+    theme: 'red',
     date: 'JAN 30',
     time: '9:30 AM',
     location: 'Automobile Department',
@@ -39,15 +41,6 @@ function PinIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
       <circle cx="12" cy="10" r="2.5" />
-    </svg>
-  )
-}
-
-function UserIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21a8 8 0 0 1 16 0" />
     </svg>
   )
 }
@@ -86,25 +79,34 @@ function App() {
       <header className="topbar">
         <a className="brand" href="#" aria-label="AEA events home">
           <span className="brand-mark" aria-hidden="true">A</span>
-          <span>AEA Events</span>
+          <span className="brand-name">AEA <span>EVENTS</span></span>
         </a>
-        <button className="profile-button" type="button" aria-label="Open profile">
-          <UserIcon />
-        </button>
+        <div className="season-label"><span />RACE SEASON <strong>2027</strong></div>
       </header>
 
       <section className="hero-section">
-        <p className="eyebrow">UPCOMING EVENTS</p>
-        <h1>Find your next experience</h1>
-        <p className="hero-copy">Discover and register for what is happening near you.</p>
+        <div className="hero-copy-block">
+          <p className="eyebrow"><span className="eyebrow-line" /> AEA · AUTOMOBILE ENGINEERING ASSOCIATION</p>
+          <h1>Built for the <span>fast lane.</span></h1>
+          <p className="hero-copy">Two events. One starting grid. Find your next challenge and make it count.</p>
+        </div>
+        <div className="hero-stamp" aria-label="Two events, one season">
+          <span>2027</span>
+          <strong>02</strong>
+          <small>EVENTS<br />ON THE GRID</small>
+        </div>
       </section>
 
       <section className="event-list" aria-label="Upcoming events">
+        <div className="section-heading">
+          <h2><span />THE GRID</h2>
+          <p>UPCOMING EVENTS <span> / </span> 02</p>
+        </div>
         {events.map((event) => {
           const isRegistered = registeredIds.includes(event.id)
 
           return (
-            <article className="event-card" key={event.id}>
+            <article className={`event-card event-card--${event.theme}`} key={event.id}>
               <div className="event-visual poster-visual">
                 <span className="category-pill">{event.category}</span>
                 <div className="date-badge">
@@ -112,6 +114,7 @@ function App() {
                   <span>{event.date.split(' ')[0]}</span>
                 </div>
                 <img className="event-poster" src={event.poster} alt={`${event.title} event poster`} />
+                <span className="poster-index" aria-hidden="true">AEA / 2027</span>
               </div>
 
               <div className="event-details">
@@ -122,7 +125,7 @@ function App() {
                   <span><PinIcon />{event.location}</span>
                 </div>
                 <div className="card-footer">
-                  <p className="price"><span>Status</span> {event.price}</p>
+                  <p className="price"><span className="status-dot" />{event.price}</p>
                   <button
                     className={isRegistered ? 'register-button registered' : 'register-button'}
                     type="button"
