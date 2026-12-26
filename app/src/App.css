@@ -1,12 +1,43 @@
 .app-shell {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 1240px;
   min-height: 100vh;
   margin: 0 auto;
   padding: 0 28px 64px;
-  background:
-    radial-gradient(ellipse at 50% 0, rgba(28, 44, 64, 0.22), transparent 42%),
-    #080a0e;
+  background: transparent;
+}
+
+.app-shell::before,
+.app-shell::after {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+}
+
+.app-shell::before {
+  background-image:
+    linear-gradient(140deg, rgba(7, 10, 15, 0.48), rgba(7, 10, 15, 0.76)),
+    url('/events/cars-faceoff-default.png');
+}
+
+.app-shell::after {
+  background-image:
+    linear-gradient(140deg, rgba(7, 10, 15, 0.42), rgba(7, 10, 15, 0.76)),
+    var(--site-hover-art);
+  opacity: 0;
+  transform: translateX(var(--site-image-start, -100%));
+  transition: opacity 180ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.app-shell.has-event-background::after {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .topbar {
@@ -225,22 +256,6 @@
   transition: border-color 280ms ease, transform 280ms ease, box-shadow 280ms ease;
 }
 
-.event-card::before {
-  position: absolute;
-  z-index: -1;
-  inset: -24px;
-  border-radius: inherit;
-  content: "";
-  pointer-events: none;
-  background:
-    linear-gradient(140deg, color-mix(in srgb, var(--event-accent) 54%, transparent), transparent 65%),
-    var(--event-art) center / cover;
-  filter: blur(28px) saturate(1.7);
-  opacity: 0;
-  transform: scale(0.9);
-  transition: opacity 450ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
 .event-visual,
 .event-details {
   position: relative;
@@ -251,15 +266,14 @@
   --event-accent: #f04432;
 }
 
+.event-card--blue {
+  --event-accent: #338cff;
+}
+
 .event-card:hover {
   border-color: color-mix(in srgb, var(--event-accent), #272c35 42%);
   box-shadow: 0 24px 55px rgba(0, 0, 0, 0.34);
   transform: translateY(-4px);
-}
-
-.event-card:hover::before {
-  opacity: 0.58;
-  transform: scale(1.08);
 }
 
 .event-visual {
@@ -275,10 +289,6 @@
   display: block;
   object-fit: cover;
   transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.event-card:hover .event-poster {
-  transform: scale(1.035);
 }
 
 .event-visual::after {

@@ -13,6 +13,7 @@ const events = [
     description: 'A national-level technical symposium to accelerate, compete, and innovate.',
     price: 'Registration open',
     poster: '/events/ZAKARA%E2%80%9927%20Neon%20Racing%20Poster.png',
+    hoverArt: '/events/blue-car-racing-right.png',
   },
   {
     id: 'autonix-2027',
@@ -25,6 +26,7 @@ const events = [
     description: 'An intra-college technical and non-technical symposium for future innovators.',
     price: 'Registration open',
     poster: '/events/AUTONIX%202027%20Racing%20Championship.png',
+    hoverArt: '/events/red-car-racing-left.png',
   },
 ]
 
@@ -47,8 +49,13 @@ function PinIcon() {
 
 function App() {
   const [activeEvent, setActiveEvent] = useState(null)
+  const [hoveredEventId, setHoveredEventId] = useState(null)
+  const [focusedEventId, setFocusedEventId] = useState(null)
+  const [selectedBackgroundId, setSelectedBackgroundId] = useState(null)
   const [registeredIds, setRegisteredIds] = useState([])
   const [submitted, setSubmitted] = useState(false)
+  const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId
+  const activeBackgroundEvent = events.find((event) => event.id === activeBackgroundId)
 
   useEffect(() => {
     document.body.style.overflow = activeEvent ? 'hidden' : ''
@@ -75,7 +82,13 @@ function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main
+      className={`app-shell${activeBackgroundEvent ? ' has-event-background' : ''}`}
+      style={{
+        '--site-hover-art': `url("${activeBackgroundEvent?.hoverArt || ''}")`,
+        '--site-image-start': activeBackgroundEvent?.theme === 'red' ? '100%' : '-100%',
+      }}
+    >
       <header className="topbar">
         <a className="brand" href="#" aria-label="AEA events home">
           <span className="brand-mark" aria-hidden="true">A</span>
@@ -104,12 +117,29 @@ function App() {
         </div>
         {events.map((event) => {
           const isRegistered = registeredIds.includes(event.id)
-
           return (
             <article
               className={`event-card event-card--${event.theme}`}
               key={event.id}
-              style={{ '--event-art': `url("${event.poster}")` }}
+              tabIndex={0}
+              aria-label={`${event.title} event card`}
+              onMouseEnter={() => setHoveredEventId(event.id)}
+              onMouseLeave={() => setHoveredEventId(null)}
+              onFocus={() => setFocusedEventId(event.id)}
+              onBlur={(focusEvent) => {
+                if (!focusEvent.currentTarget.contains(focusEvent.relatedTarget)) {
+                  setFocusedEventId(null)
+                }
+              }}
+              onClick={() =>
+                setSelectedBackgroundId((current) => current === event.id ? null : event.id)
+              }
+              onKeyDown={(keyEvent) => {
+                if (keyEvent.target === keyEvent.currentTarget && (keyEvent.key === 'Enter' || keyEvent.key === ' ')) {
+                  keyEvent.preventDefault()
+                  setSelectedBackgroundId((current) => current === event.id ? null : event.id)
+                }
+              }}
             >
               <div className="event-visual poster-visual">
                 <span className="category-pill">{event.category}</span>
@@ -133,7 +163,10 @@ function App() {
                   <button
                     className={isRegistered ? 'register-button registered' : 'register-button'}
                     type="button"
-                    onClick={() => openRegistration(event)}
+                    onClick={(clickEvent) => {
+                      clickEvent.stopPropagation()
+                      openRegistration(event)
+                    }}
                   >
                     {isRegistered ? 'Registered' : 'Register'}
                   </button>
