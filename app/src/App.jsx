@@ -5,7 +5,7 @@ const events = [
   {
     id: 'zakara-2t',
     cardNumber: 'NO. 01',
-    title: 'ZAKARA 2T',
+    title: 'ZAKARA 27',
     category: 'National Symposium',
     theme: 'blue',
     date: 'FEB 20',
