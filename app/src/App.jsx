@@ -32,6 +32,95 @@ const events = [
   },
 ]
 
+const competitionGroups = [
+  {
+    id: 'technical',
+    title: 'Technical events',
+    competitions: [
+      {
+        title: 'Paper Presentation',
+        image: '/events/competitions/autonix-paper-presentation.png',
+        description: 'Present an original engineering idea, automotive technology, or practical technical solution. Explain your approach and findings to the judging panel.',
+      },
+      {
+        title: 'Technical Quiz',
+        image: '/events/competitions/autonix-technical-quiz.png',
+        description: 'Take on a timed quiz about automobile engineering, vehicle systems, motorsport, and emerging mobility technology.',
+      },
+      {
+        title: 'CAD Modelling',
+        image: '/events/competitions/autonix-cad-modelling.png',
+        description: 'Create a precise 3D model of an assigned automotive component, showing accurate dimensions and sound design decisions.',
+      },
+      {
+        title: 'Identify the Components',
+        image: '/events/competitions/autonix-identify-components.png',
+        description: 'Identify vehicle components from visual clues and explain each part’s purpose and place in the vehicle system.',
+      },
+    ],
+  },
+  {
+    id: 'non-technical',
+    title: 'Non-technical events',
+    competitions: [
+      {
+        title: 'ROBO Rush',
+        image: '/events/competitions/autonix-robo-rush.png',
+        description: 'Race your robot through a timed course, clear obstacles, and reach the finish with speed and control.',
+      },
+      {
+        title: 'SOUND of speed',
+        image: '/events/competitions/autonix-sound-of-speed.png',
+        description: 'Listen to engine and vehicle sounds and identify the machine behind the noise before time runs out.',
+      },
+      {
+        title: 'Car Modification and Auction',
+        image: '/events/competitions/autonix-car-auction.png',
+        description: 'Choose upgrades, plan a build for its purpose, and make smart bids as cars and parts come up for auction.',
+      },
+      {
+        title: 'Guess the Beast',
+        image: '/events/competitions/autonix-guess-the-beast.png',
+        description: 'Use visual clues, specifications, and hints to identify the performance car hidden behind the reveal.',
+      },
+    ],
+  },
+]
+
+const zakaraCompetitionGroups = [
+  {
+    id: 'technical',
+    title: 'Technical events',
+    competitions: competitionGroups[0].competitions,
+  },
+  {
+    id: 'non-technical',
+    title: 'Non-technical events',
+    competitions: [
+      {
+        title: 'Mind to Model',
+        image: '/events/competitions/autonix-cad-modelling.png',
+        description: 'Turn an idea or a given design challenge into a clear model. Show how your concept could work and explain the thinking behind it.',
+      },
+      {
+        title: 'Visual Quest',
+        image: '/events/competitions/autonix-guess-the-beast.png',
+        description: 'Solve a series of automotive picture clues by spotting details, making connections, and identifying what each image is showing.',
+      },
+      {
+        title: 'Sign Quest',
+        image: '/events/competitions/autonix-identify-components.png',
+        description: 'Recognize road signs and automotive symbols from visual clues, then match each one to its meaning.',
+      },
+      {
+        title: 'Mechanic Says',
+        image: '/events/competitions/autonix-robo-rush.png',
+        description: 'Follow the mechanic’s calls in a fast-paced challenge. Listen carefully, react quickly, and complete each workshop task correctly.',
+      },
+    ],
+  },
+]
+
 function CalendarIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -49,16 +138,24 @@ function PinIcon() {
   )
 }
 
+function getRouteEventId() {
+  const routeMatch = window.location.pathname.match(/^\/events\/([^/]+)\/?$/)
+  return routeMatch && events.some((event) => event.id === routeMatch[1]) ? routeMatch[1] : null
+}
+
 function App() {
   const [activeEvent, setActiveEvent] = useState(null)
   const [modalMode, setModalMode] = useState('register')
+  const [pageEventId, setPageEventId] = useState(getRouteEventId)
+  const [expandedCompetitionType, setExpandedCompetitionType] = useState(null)
   const [hoveredEventId, setHoveredEventId] = useState(null)
   const [focusedEventId, setFocusedEventId] = useState(null)
   const [selectedBackgroundId, setSelectedBackgroundId] = useState(null)
   const [registeredIds, setRegisteredIds] = useState([])
   const [submitted, setSubmitted] = useState(false)
-  const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId
+  const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId || pageEventId
   const activeBackgroundEvent = events.find((event) => event.id === activeBackgroundId)
+  const pageEvent = events.find((event) => event.id === pageEventId)
 
   useEffect(() => {
     document.body.style.overflow = activeEvent ? 'hidden' : ''
@@ -67,6 +164,18 @@ function App() {
     }
   }, [activeEvent])
 
+  useEffect(() => {
+    function syncRoute() {
+      const routeEventId = getRouteEventId()
+      setPageEventId(routeEventId)
+      setSelectedBackgroundId(routeEventId)
+      setExpandedCompetitionType(null)
+    }
+
+    window.addEventListener('popstate', syncRoute)
+    return () => window.removeEventListener('popstate', syncRoute)
+  }, [])
+
   function openRegistration(event) {
     setSubmitted(false)
     setModalMode('register')
@@ -74,8 +183,25 @@ function App() {
   }
 
   function openEventDetails(event) {
+    if (event.id === 'autonix-2027') {
+      window.history.pushState({}, '', `/events/${event.id}`)
+      setPageEventId(event.id)
+      setSelectedBackgroundId(event.id)
+      setExpandedCompetitionType(null)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
     setModalMode('details')
     setActiveEvent(event)
+  }
+
+  function returnToEvents() {
+    window.history.pushState({}, '', '/')
+    setPageEventId(null)
+    setSelectedBackgroundId(null)
+    setExpandedCompetitionType(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function closeRegistration() {
@@ -108,26 +234,108 @@ function App() {
         </div>
       </header>
 
+      {pageEvent ? (
+        <section className="competition-page">
+          <button className="back-to-events" type="button" onClick={returnToEvents}>
+            <span aria-hidden="true">←</span> All events
+          </button>
+          <div className="competition-page-heading">
+            <p className="eyebrow">{pageEvent.category} · AEA 2027</p>
+            <h2>{pageEvent.title}</h2>
+            <h1>Choose your competition</h1>
+            <p>Select a competition type to see the events and details.</p>
+          </div>
+
+          <div className="competition-type-list">
+            {competitionGroups.map((group, index) => (
+              <button
+                className={`competition-type-card${expandedCompetitionType === group.id ? ' is-open' : ''}`}
+                type="button"
+                key={group.id}
+                aria-expanded={expandedCompetitionType === group.id}
+                aria-controls={`competition-panel-${group.id}`}
+                onClick={() => setExpandedCompetitionType((current) => current === group.id ? null : group.id)}
+              >
+                <span className="competition-type-index">0{index + 1}</span>
+                <span className="competition-type-copy">
+                  <strong>{group.title}</strong>
+                  <small>{group.competitions.length} competitions</small>
+                </span>
+                <span className="competition-type-chevron" aria-hidden="true">⌄</span>
+              </button>
+            ))}
+          </div>
+
+          {competitionGroups.map((group) => expandedCompetitionType === group.id && (
+            <section
+              className={`competition-panel competition-panel--${group.id}`}
+              id={`competition-panel-${group.id}`}
+              key={group.id}
+              aria-label={group.title}
+            >
+              {group.competitions.map((competition, index) => (
+                <article className="competition-event-card" key={competition.title}>
+                  <div className="competition-event-art">
+                    <img src={competition.image} alt={`${competition.title} competition`} />
+                    <span>{group.title}</span>
+                  </div>
+                  <div className="competition-event-details">
+                    <div className="competition-event-heading">
+                      <span className="competition-entry-index">{String(index + 1).padStart(2, '0')}</span>
+                      <h2>{competition.title}</h2>
+                    </div>
+                    <p>{competition.description}</p>
+                    <button
+                      className="submit-button competition-register-button"
+                      type="button"
+                      onClick={() => openRegistration({
+                        ...pageEvent,
+                        id: `${pageEvent.id}-${group.id}-${index + 1}`,
+                        title: competition.title,
+                      })}
+                    >
+                      Register
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </section>
+          ))}
+        </section>
+      ) : (
+        <>
       <section className="hero-section">
         <div className="hero-copy-block">
-          <p className="eyebrow"><span className="eyebrow-line" /> AEA · AUTOMOBILE ENGINEERING ASSOCIATION</p>
-          <h1>PUT YOUR SKILLS TO THE TEST</h1>
-          <p className="hero-copy">AND FIND OUT HOW WELL YOUR KNOWLEDGE HOLDS UP AGAINST REAL-WORLD CHALLENGES.</p>
+          <p className="eyebrow"><span className="eyebrow-line" /> AEA · 2027 RACE SEASON</p>
+          <h1>Built for the<br /><span>fast lane.</span></h1>
+          <p className="hero-copy">Two events. One starting grid. Find your next challenge and make it count.</p>
+          <div className="hero-actions">
+            <a className="hero-cta" href="#events">
+              Explore the grid
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+            <p className="hero-side-note"><strong>02</strong><span>EVENTS<br />ONE STARTING GRID</span></p>
+          </div>
         </div>
         <div className="hero-stamp" aria-label="Two events, one season">
-          <span>2027</span>
-          <strong>02</strong>
-          <small>EVENTS<br />ON THE GRID</small>
+          <span>SEASON</span>
+          <strong>27</strong>
+          <small>FULL<br />THROTTLE</small>
+        </div>
+        <div className="hero-footer" aria-hidden="true">
+          <span>ENGINEER</span><i /><span>COMPETE</span><i /><span>CREATE</span>
+          <b>01 — 02 / 2027</b>
         </div>
       </section>
 
-      <section className="event-list" aria-label="Upcoming events">
+      <section className="event-list" id="events" aria-label="Upcoming events">
         <div className="section-heading">
           <h2><span />THE GRID</h2>
           <p>UPCOMING EVENTS <span> / </span> 02</p>
         </div>
         {events.map((event) => {
-          const isRegistered = registeredIds.includes(event.id)
           return (
             <article
               className={`event-card event-card--${event.theme}`}
@@ -135,7 +343,22 @@ function App() {
               tabIndex={0}
               aria-label={`${event.title} event card`}
               onMouseEnter={() => setHoveredEventId(event.id)}
-              onMouseLeave={() => setHoveredEventId(null)}
+              onMouseMove={(pointerEvent) => {
+                const bounds = pointerEvent.currentTarget.getBoundingClientRect()
+                const horizontal = Math.max(-1, Math.min(1, (pointerEvent.clientX - bounds.left) / bounds.width * 2 - 1))
+                const vertical = Math.max(-1, Math.min(1, (pointerEvent.clientY - bounds.top) / bounds.height * 2 - 1))
+                pointerEvent.currentTarget.style.setProperty('--tilt-x', `${-vertical * 1.2}deg`)
+                pointerEvent.currentTarget.style.setProperty('--tilt-y', `${horizontal * 1.2}deg`)
+                pointerEvent.currentTarget.style.setProperty('--shine-x', `${(horizontal + 1) * 50}%`)
+                pointerEvent.currentTarget.style.setProperty('--shine-y', `${(vertical + 1) * 50}%`)
+              }}
+              onMouseLeave={(pointerEvent) => {
+                setHoveredEventId(null)
+                pointerEvent.currentTarget.style.setProperty('--tilt-x', '0deg')
+                pointerEvent.currentTarget.style.setProperty('--tilt-y', '0deg')
+                pointerEvent.currentTarget.style.setProperty('--shine-x', '50%')
+                pointerEvent.currentTarget.style.setProperty('--shine-y', '50%')
+              }}
               onFocus={() => setFocusedEventId(event.id)}
               onBlur={(focusEvent) => {
                 if (!focusEvent.currentTarget.contains(focusEvent.relatedTarget)) {
@@ -168,16 +391,6 @@ function App() {
                 </div>
                 <img className="event-poster" src={event.poster} alt={`${event.title} event poster`} />
                 <span className="poster-index" aria-hidden="true">AEA / 2027</span>
-                <button
-                  className="view-button"
-                  type="button"
-                  onClick={(clickEvent) => {
-                    clickEvent.stopPropagation()
-                    openEventDetails(event)
-                  }}
-                >
-                  View event
-                </button>
               </div>
 
               <div className="event-details">
@@ -193,14 +406,14 @@ function App() {
                 <div className="card-footer">
                   <p className="price"><span className="status-dot" />{event.price}</p>
                   <button
-                    className={isRegistered ? 'register-button registered' : 'register-button'}
+                    className="view-button view-button--bottom"
                     type="button"
                     onClick={(clickEvent) => {
                       clickEvent.stopPropagation()
-                      openRegistration(event)
+                      openEventDetails(event)
                     }}
                   >
-                    {isRegistered ? 'Registered' : 'Register'}
+                    View event
                   </button>
                 </div>
               </div>
@@ -208,6 +421,8 @@ function App() {
           )
         })}
       </section>
+        </>
+      )}
 
       {activeEvent && (
         <div className="modal-backdrop" role="presentation" onMouseDown={closeRegistration}>
