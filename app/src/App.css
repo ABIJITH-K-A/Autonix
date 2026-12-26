@@ -808,7 +808,7 @@
 
 .competition-page {
   --event-accent: #f04432;
-  max-width: 930px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 38px 0 70px;
 }
@@ -1054,6 +1054,11 @@
   transform: perspective(900px) rotateX(var(--pack-tilt-y, 0deg)) rotateY(var(--pack-tilt-x, 0deg)) translateY(-3px) scale(1.012);
 }
 
+.competition-type-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
+}
+
 .competition-type-card.is-open {
   z-index: 8;
   pointer-events: none;
@@ -1113,8 +1118,9 @@
 
 @keyframes pack-tear {
   0% { transform: rotateX(0) translateY(0); opacity: 1; }
-  50% { transform: rotateX(-52deg) translateY(-8px); opacity: 1; }
-  100% { transform: rotateX(-112deg) translateY(-22px); opacity: 0; }
+  34% { transform: rotateX(-70deg) translateY(-14px); opacity: 1; }
+  52% { transform: rotateX(-112deg) translateY(-10vh); opacity: 1; }
+  100% { transform: rotateX(-150deg) translateY(-120vh); opacity: 0; }
 }
 
 .competition-type-index {
@@ -1142,25 +1148,24 @@
   letter-spacing: 1px;
 }
 
-.competition-type-chevron {
-  color: var(--event-accent);
-  font-size: 22px;
-  transition: transform 280ms ease;
-}
-
 .competition-panel {
+  position: relative;
+  z-index: 12;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-top: 18px;
   perspective: 1000px;
+  overflow: visible;
 }
 
 .competition-event-card {
   --competition-accent: var(--event-accent, #f04432);
+  --eject-distance: -330px;
+  --eject-midpoint: -220px;
   position: relative;
-  aspect-ratio: 5 / 7;
-  min-height: 0;
+  aspect-ratio: 5 / 8;
+  min-height: 390px;
   perspective: 1100px;
   outline: none;
   opacity: 0;
@@ -1168,8 +1173,9 @@
 }
 
 @keyframes event-card-eject {
-  0% { opacity: 0; transform: translateY(-275px) rotate(-7deg) scale(0.76); }
-  62% { opacity: 1; transform: translateY(-24px) rotate(2deg) scale(1.035); }
+  0% { opacity: 0; transform: translateY(var(--eject-distance)) rotate(-7deg) scale(0.74); }
+  36% { opacity: 1; transform: translateY(var(--eject-midpoint)) rotate(2deg) scale(0.92); }
+  68% { opacity: 1; transform: translateY(-28px) rotate(-1deg) scale(1.035); }
   100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
 }
 
@@ -1310,10 +1316,15 @@
 }
 
 .competition-card-back p {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   margin: 16px 0 18px;
   color: #aeb5bf;
-  font-size: clamp(12px, 1.5vw, 14px);
+  font-size: clamp(12px, 1.35vw, 14px);
   line-height: 1.7;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--competition-accent) 70%, transparent) transparent;
 }
 
 .competition-register-button {
@@ -1475,6 +1486,13 @@
   letter-spacing: 0.6px;
 }
 
+.competition-card-back .competition-register-button {
+  width: min(100%, 180px);
+  min-height: 46px;
+  margin: auto auto 0;
+  flex: 0 0 auto;
+}
+
 .success-state {
   padding: 24px 4px 4px;
   text-align: center;
@@ -1566,18 +1584,22 @@
   }
 
   .competition-panel {
-    grid-auto-columns: minmax(210px, 250px);
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    justify-content: start;
-    overflow-x: auto;
-    padding: 8px 4px 16px;
-    scroll-snap-type: x proximity;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 12px;
+    overflow: visible;
+    padding: 8px 0 16px;
   }
 
   .competition-event-card {
-    min-height: 0;
-    scroll-snap-align: start;
+    --eject-distance: -320px;
+    --eject-midpoint: -210px;
+    min-height: 320px;
+  }
+
+  .competition-event-card:nth-child(n + 3) {
+    --eject-distance: -640px;
+    --eject-midpoint: -420px;
   }
 }
 
@@ -1601,6 +1623,16 @@
     --pack-center-right: calc(-50% - 6px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .competition-event-card {
+    --eject-distance: -220px;
+    --eject-midpoint: -145px;
+  }
+
+  .competition-event-card:nth-child(n + 3) {
+    --eject-distance: -560px;
+    --eject-midpoint: -365px;
   }
 
   .header-logo-left {
@@ -1825,6 +1857,10 @@
     animation: pack-tear-reduced 120ms ease forwards !important;
   }
 
+  .competition-pack-art::before {
+    animation: none !important;
+  }
+
   .competition-card-inner {
     transition-delay: 0ms !important;
   }
@@ -1839,10 +1875,6 @@
   }
 
   @keyframes pack-launch-reduced {
-    to { opacity: 0; }
-  }
-
-  @keyframes pack-tear-reduced {
     to { opacity: 0; }
   }
 
