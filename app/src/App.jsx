@@ -91,7 +91,28 @@ const zakaraCompetitionGroups = [
   {
     id: 'technical',
     title: 'Technical events',
-    competitions: competitionGroups[0].competitions,
+    competitions: [
+      {
+        title: 'Paper Presentation',
+        image: '/events/competitions/zakara-paper-presentation.png',
+        description: 'Present an original engineering idea, automotive technology, or practical technical solution. Explain your approach and findings to the judging panel.',
+      },
+      {
+        title: 'Technical Quiz',
+        image: '/events/competitions/zakara-technical-quiz.png',
+        description: 'Take on a timed quiz about automobile engineering, vehicle systems, motorsport, and emerging mobility technology.',
+      },
+      {
+        title: 'CAD Modelling',
+        image: '/events/competitions/zakara-cad-modelling.png',
+        description: 'Create a precise 3D model of an assigned automotive component, showing accurate dimensions and sound design decisions.',
+      },
+      {
+        title: 'Identify the Components',
+        image: '/events/competitions/zakara-identify-components.png',
+        description: 'Identify vehicle components from visual clues and explain each part’s purpose and place in the vehicle system.',
+      },
+    ],
   },
   {
     id: 'non-technical',
@@ -99,22 +120,22 @@ const zakaraCompetitionGroups = [
     competitions: [
       {
         title: 'Mind to Model',
-        image: '/events/competitions/autonix-cad-modelling.png',
+        image: '/events/competitions/zakara-mind-to-model.png',
         description: 'Turn an idea or a given design challenge into a clear model. Show how your concept could work and explain the thinking behind it.',
       },
       {
         title: 'Visual Quest',
-        image: '/events/competitions/autonix-guess-the-beast.png',
+        image: '/events/competitions/zakara-visual-quest.png',
         description: 'Solve a series of automotive picture clues by spotting details, making connections, and identifying what each image is showing.',
       },
       {
         title: 'Sign Quest',
-        image: '/events/competitions/autonix-identify-components.png',
+        image: '/events/competitions/zakara-sign-quest.png',
         description: 'Recognize road signs and automotive symbols from visual clues, then match each one to its meaning.',
       },
       {
         title: 'Mechanic Says',
-        image: '/events/competitions/autonix-robo-rush.png',
+        image: '/events/competitions/zakara-mechanic-says.png',
         description: 'Follow the mechanic’s calls in a fast-paced challenge. Listen carefully, react quickly, and complete each workshop task correctly.',
       },
     ],
@@ -254,16 +275,44 @@ function App() {
             <p>Select a pack, tear it open, and pull out the event cards.</p>
           </div>
 
-          <div className="competition-type-list">
+          {expandedCompetitionType && (
+            <button
+              className="back-to-packs"
+              type="button"
+              onClick={() => {
+                setExpandedCompetitionType(null)
+                setFlippedCompetitionId(null)
+              }}
+            >
+              <span aria-hidden="true">←</span> Back to packs
+            </button>
+          )}
+
+          <div className={`competition-type-list${expandedCompetitionType ? ' is-opening' : ''}`}>
             {activeCompetitionGroups.map((group, index) => (
-              <button
-                className={`competition-type-card${expandedCompetitionType === group.id ? ' is-open' : ''}`}
-                type="button"
-                key={group.id}
-                aria-expanded={expandedCompetitionType === group.id}
-                aria-controls={`competition-panel-${group.id}`}
-                onClick={() => setExpandedCompetitionType((current) => current === group.id ? null : group.id)}
-              >
+              (() => {
+                const isSelectedPack = expandedCompetitionType === group.id
+                const isOtherPackAway = Boolean(expandedCompetitionType) && !isSelectedPack
+                return <button
+                  className={`competition-type-card pack-${index === 0 ? 'left' : 'right'}${isSelectedPack ? ' is-open' : ''}${isOtherPackAway ? ' is-away' : ''}`}
+                  type="button"
+                  key={group.id}
+                  aria-expanded={isSelectedPack}
+                  aria-controls={`competition-panel-${group.id}`}
+                  onClick={() => setExpandedCompetitionType(group.id)}
+                  onPointerMove={(pointerEvent) => {
+                    if (pointerEvent.pointerType === 'touch' || expandedCompetitionType) return
+                    const bounds = pointerEvent.currentTarget.getBoundingClientRect()
+                    const horizontal = (pointerEvent.clientX - bounds.left) / bounds.width - 0.5
+                    const vertical = (pointerEvent.clientY - bounds.top) / bounds.height - 0.5
+                    pointerEvent.currentTarget.style.setProperty('--pack-tilt-x', `${horizontal * 8}deg`)
+                    pointerEvent.currentTarget.style.setProperty('--pack-tilt-y', `${vertical * -6}deg`)
+                  }}
+                  onPointerLeave={(pointerEvent) => {
+                    pointerEvent.currentTarget.style.setProperty('--pack-tilt-x', '0deg')
+                    pointerEvent.currentTarget.style.setProperty('--pack-tilt-y', '0deg')
+                  }}
+                >
                 <span className="competition-pack-art" aria-hidden="true">
                   <img src={pageEvent.hoverArt} alt="" />
                   <span className="competition-pack-art-label">{pageEvent.title} · 2027</span>
@@ -278,7 +327,8 @@ function App() {
                   <strong>{group.title}</strong>
                   <small>{group.competitions.length} events inside</small>
                 </span>
-              </button>
+                </button>
+              })()
             ))}
           </div>
 
@@ -295,7 +345,7 @@ function App() {
                 return (
                   <article
                     className={`competition-event-card${isFlipped ? ' is-flipped' : ''}`}
-                    style={{ animationDelay: `${650 + index * 110}ms` }}
+                    style={{ animationDelay: `${1450 + index * 120}ms` }}
                     data-theme={pageEvent.theme}
                     key={competition.title}
                     tabIndex={0}
@@ -468,6 +518,41 @@ function App() {
       </section>
         </>
       )}
+
+      <footer className="credits-section" aria-labelledby="credits-heading">
+        <div className="section-heading credits-heading">
+          <h2 id="credits-heading"><span />CREDITS</h2>
+          <p>WITH THANKS <span>/</span> 03</p>
+        </div>
+        <div className="credits-grid">
+          <article className="credit-card">
+            <img className="credit-logo" src="/events/ry.jpg" alt="RYNIX logo" />
+            <span className="credit-role">COMPANY</span>
+            <h3>RYNIX</h3>
+            <div className="credit-links">
+              <a href="mailto:tnwebrats@gmail.com">Email</a>
+            </div>
+          </article>
+          <article className="credit-card">
+            <img className="credit-logo" src="/events/ratty.png" alt="Ratty logo" />
+            <span className="credit-role">PERSON</span>
+            <h3>Ratty</h3>
+            <div className="credit-links">
+              <a href="https://www.linkedin.com/in/abijith-k-a-3a858737b?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href="mailto:abijithka2007@gmail.com">Email</a>
+            </div>
+          </article>
+          <article className="credit-card">
+            <img className="credit-logo" src="/events/ww.jpeg" alt="WaveWalker logo" />
+            <span className="credit-role">PERSON</span>
+            <h3>WaveWalker</h3>
+            <div className="credit-links">
+              <a href="https://www.linkedin.com/in/suriya-k-s-0b7490234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href="mailto:suriyakssuriya@gmail.com">Email</a>
+            </div>
+          </article>
+        </div>
+      </footer>
 
       <footer className="credits-section" aria-labelledby="credits-heading">
         <div className="section-heading credits-heading">
