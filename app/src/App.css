@@ -1486,6 +1486,23 @@
   letter-spacing: 0.6px;
 }
 
+.submit-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+  transform: none;
+}
+
+.registration-error {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 102, 81, 0.35);
+  border-radius: 6px;
+  color: #ffb4a9;
+  background: rgba(240, 68, 50, 0.1);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .competition-card-back .competition-register-button {
   width: min(100%, 180px);
   min-height: 46px;

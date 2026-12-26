@@ -1,16 +1,26 @@
-# React + Vite
+# AUTONIX 2027 / ZAKARA 27
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Google Sheets registration setup
 
-Currently, two official plugins are available:
+The registration form sends submissions to a Vercel API function, which forwards them to the Google Apps Script web app. The Apps Script writes AUTONIX registrations to `AUTONIX 2027` and ZAKARA registrations to their competition tabs:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `paper presentation`
+- `technical Quiz`
+- `CAD Modelling`
+- `Identify the components`
+- `Mind to model`
+- `visual quest`
+- `sign Quest`
+- `Mechanic Says`
 
-## React Compiler
+The Apps Script creates a missing tab and adds column headers to an empty tab.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Open the registration spreadsheet and choose **Extensions → Apps Script**.
+2. Replace the editor contents with [`Code.gs`](../google-apps-script/Code.gs) and save.
+3. In **Project Settings → Script Properties**, add `REGISTRATION_SECRET` with a unique, random secret (at least 32 characters).
+4. Choose **Deploy → New deployment → Web app**, set **Execute as** to you, and set access to **Anyone**. Deploy and copy the web app URL.
+5. In Vercel project settings, add `GOOGLE_APPS_SCRIPT_URL` with that URL and `GOOGLE_APPS_SCRIPT_SECRET` with the same secret from step 3. Add the variables to each environment you deploy, then redeploy.
 
-## Expanding the Oxlint configuration
+The secret stays server-side; do not add it to frontend environment variables. The form only confirms registration after the Apps Script reports that the spreadsheet write succeeded.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+For local development with the deployed function and environment variables, use `vercel dev` from the repository root.

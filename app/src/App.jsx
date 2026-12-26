@@ -173,8 +173,9 @@ function App() {
   const [hoveredEventId, setHoveredEventId] = useState(null)
   const [focusedEventId, setFocusedEventId] = useState(null)
   const [selectedBackgroundId, setSelectedBackgroundId] = useState(null)
-  const [registeredIds, setRegisteredIds] = useState([])
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId || pageEventId
   const activeBackgroundEvent = events.find((event) => event.id === activeBackgroundId)
   const pageEvent = events.find((event) => event.id === pageEventId)
@@ -202,6 +203,7 @@ function App() {
 
   function openRegistration(event) {
     setSubmitted(false)
+    setSubmitError('')
     setModalMode('register')
     setActiveEvent(event)
   }
@@ -235,12 +237,38 @@ function App() {
     setModalMode('register')
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    setRegisteredIds((current) =>
-      current.includes(activeEvent.id) ? current : [...current, activeEvent.id],
-    )
-    setSubmitted(true)
+    setIsSubmitting(true)
+    setSubmitError('')
+
+    const formData = new FormData(event.currentTarget)
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventId: activeEvent.eventId || activeEvent.id,
+          competition: activeEvent.competition || '',
+          name: formData.get('name'),
+          email: formData.get('email'),
+          phone: formData.get('phone'),
+        }),
+      })
+      const result = await response.json().catch(() => null)
+
+      if (!response.ok || result?.success !== true) {
+        throw new Error(result?.error || 'We could not save your registration. Please try again.')
+      }
+
+      setSubmitted(true)
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'We could not save your registration. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -382,8 +410,9 @@ function App() {
                             clickEvent.stopPropagation()
                             openRegistration({
                               ...pageEvent,
-                              id: `${pageEvent.id}-${group.id}-${index + 1}`,
+                              eventId: pageEvent.id,
                               title: competition.title,
+                              competition: competition.title,
                             })
                           }}
                         >
@@ -600,21 +629,22 @@ function App() {
                 <h2 id="registration-title">{activeEvent.title}</h2>
                 <p className="sheet-meta">{activeEvent.date} · {activeEvent.time}</p>
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} aria-busy={isSubmitting}>
                   <label>
                     Full name
-                    <input name="name" type="text" placeholder="Enter your name" required />
+                    <input name="name" type="text" placeholder="Enter your name" autoComplete="name" maxLength={120} required disabled={isSubmitting} />
                   </label>
                   <label>
                     Email address
-                    <input name="email" type="email" placeholder="you@example.com" required />
+                    <input name="email" type="email" placeholder="you@example.com" autoComplete="email" maxLength={254} required disabled={isSubmitting} />
                   </label>
                   <label>
                     Phone number
-                    <input name="phone" type="tel" placeholder="+91 98765 43210" required />
+                    <input name="phone" type="tel" placeholder="+91 98765 43210" autoComplete="tel" maxLength={32} required disabled={isSubmitting} />
                   </label>
-                  <button className="submit-button" type="submit">
-                    Confirm registration · {activeEvent.price}
+                  {submitError && <p className="registration-error" role="alert">{submitError}</p>}
+                  <button className="submit-button" type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? 'Saving registration…' : `Confirm registration · ${activeEvent.price}`}
                   </button>
                 </form>
               </>
