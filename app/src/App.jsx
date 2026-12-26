@@ -99,11 +99,13 @@ function App() {
       }}
     >
       <header className="topbar">
-        <a className="brand" href="#" aria-label="AEA events home">
-          <span className="brand-mark" aria-hidden="true">A</span>
-          <span className="brand-name">AEA <span>EVENTS</span></span>
-        </a>
-        <div className="season-label"><span />RACE SEASON <strong>2027</strong></div>
+        <div className="header-logo-slot">
+          <img className="header-logo header-logo-left" src="/events/l2.png" alt="I-GAUGE logo" />
+        </div>
+        <img className="header-logo header-logo-center" src="/events/kec.png" alt="Kongu Engineering College logo" />
+        <div className="header-logo-slot">
+          <img className="header-logo header-logo-right" src="/events/l1.png" alt="AEA logo" />
+        </div>
       </header>
 
       <section className="hero-section">
