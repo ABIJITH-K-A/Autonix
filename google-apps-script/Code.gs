@@ -21,19 +21,13 @@ function doPost(event) {
 
     const eventId = textValue(request.eventId, 40)
     const competition = textValue(request.competition, 100)
-    const name = textValue(request.name, 120)
-    const email = textValue(request.email, 254)
-    const phone = textValue(request.phone, 32)
     const destination = getDestination(eventId, competition)
+    if (!destination) {
+      return jsonResponse({ success: false, error: 'Invalid registration details.' })
+    }
 
-    if (
-      !destination ||
-      !name ||
-      !email ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !phone ||
-      !/^[+()\d.\-\s]{6,32}$/.test(phone)
-    ) {
+    const registration = getRegistration(eventId, request, destination, competition)
+    if (!registration) {
       return jsonResponse({ success: false, error: 'Invalid registration details.' })
     }
 
@@ -44,16 +38,9 @@ function doPost(event) {
       const sheet = spreadsheet.getSheetByName(destination.sheetName) ||
         spreadsheet.insertSheet(destination.sheetName)
       if (sheet.getLastRow() === 0) {
-        sheet.appendRow(['Submitted At', 'Event', 'Competition', 'Full Name', 'Email', 'Phone'])
+        sheet.appendRow(registration.headers)
       }
-      sheet.appendRow([
-        new Date(),
-        destination.event,
-        safeCell(competition),
-        safeCell(name),
-        safeCell(email),
-        safeCell(phone),
-      ])
+      sheet.appendRow(registration.row)
     } finally {
       lock.releaseLock()
     }
@@ -74,6 +61,95 @@ function getDestination(eventId, competition) {
     if (sheetName) return { event: 'ZAKARA 27', sheetName: sheetName }
   }
   return null
+}
+
+function getRegistration(eventId, request, destination, competition) {
+  if (eventId === 'autonix-2027') {
+    const name = textValue(request.name, 120)
+    const email = textValue(request.email, 254)
+    const phone = textValue(request.phone, 32)
+    if (
+      !name ||
+      !email ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !phone ||
+      !/^[+()\d.\-\s]{6,32}$/.test(phone)
+    ) {
+      return null
+    }
+    return {
+      headers: ['Submitted At', 'Event', 'Competition', 'Full Name', 'Email', 'Phone'],
+      row: [
+        new Date(),
+        destination.event,
+        safeCell(competition),
+        safeCell(name),
+        safeCell(email),
+        safeCell(phone),
+      ],
+    }
+  }
+
+  if (
+    eventId !== 'zakara-2t' ||
+    ![3, 4].includes(request.teamSize) ||
+    !Array.isArray(request.participants) ||
+    request.participants.length !== request.teamSize
+  ) {
+    return null
+  }
+
+  const teamName = textValue(request.teamName, 100)
+  const participants = request.participants.map(validateParticipant)
+  if (!teamName || !participants.every(Boolean)) return null
+
+  const fields = [
+    { key: 'name', label: 'Name' },
+    { key: 'college', label: 'College' },
+    { key: 'collegeId', label: 'College ID' },
+    { key: 'personalId', label: 'Personal ID' },
+    { key: 'mobile', label: 'Mobile' },
+  ]
+  const headers = ['Submitted At', 'Event', 'Competition', 'Team Name', 'Team Size']
+  const row = [
+    new Date(),
+    destination.event,
+    safeCell(competition),
+    safeCell(teamName),
+    request.teamSize,
+  ]
+
+  for (let index = 0; index < 4; index += 1) {
+    const memberLabel = index === 0 ? 'Team Lead' : 'Member ' + (index + 1)
+    fields.forEach((field) => {
+      headers.push(memberLabel + ' ' + field.label)
+      row.push(participants[index] ? safeCell(participants[index][field.key]) : '')
+    })
+  }
+
+  return { headers, row }
+}
+
+function validateParticipant(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const participant = {
+    name: textValue(value.name, 120),
+    college: textValue(value.college, 150),
+    collegeId: textValue(value.collegeId, 60),
+    personalId: textValue(value.personalId, 60),
+    mobile: textValue(value.mobile, 32),
+  }
+  if (
+    !participant.name ||
+    !participant.college ||
+    !participant.collegeId ||
+    !participant.personalId ||
+    !participant.mobile ||
+    !/^[+()\d.\-\s]{6,32}$/.test(participant.mobile)
+  ) {
+    return null
+  }
+  return participant
 }
 
 function textValue(value, maxLength) {

@@ -13,7 +13,7 @@ The registration form sends submissions to a Vercel API function, which forwards
 - `sign Quest`
 - `Mechanic Says`
 
-The Apps Script creates a missing tab and adds column headers to an empty tab.
+The Apps Script creates a missing tab and adds column headers to an empty tab. AUTONIX entries contain the registrant's name, email, and phone. ZAKARA entries contain one row per team, with the team name, size, and details for up to four participants.
 
 1. Open the registration spreadsheet and choose **Extensions → Apps Script**.
 2. Replace the editor contents with [`Code.gs`](../google-apps-script/Code.gs) and save.
@@ -21,6 +21,6 @@ The Apps Script creates a missing tab and adds column headers to an empty tab.
 4. Choose **Deploy → New deployment → Web app**, set **Execute as** to you, and set access to **Anyone**. Deploy and copy the web app URL.
 5. In Vercel project settings, add `GOOGLE_APPS_SCRIPT_URL` with that URL and `GOOGLE_APPS_SCRIPT_SECRET` with the same secret from step 3. Add the variables to each environment you deploy, then redeploy.
 
-The secret stays server-side; do not add it to frontend environment variables. The form only confirms registration after the Apps Script reports that the spreadsheet write succeeded.
+The secret stays server-side; do not add it to frontend environment variables. The form only confirms that registration data was saved after the Apps Script reports a successful spreadsheet write. Payment is not verified by the form.
 
 For local development with the deployed function and environment variables, use `vercel dev` from the repository root.

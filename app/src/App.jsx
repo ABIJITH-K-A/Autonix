@@ -212,13 +212,15 @@ function App() {
   }, [])
 
   function openRegistration(event) {
-    if (event.id.startsWith('zakara-2t-')) {
+    if ((event.eventId || event.id) === 'zakara-2t') {
       setRegistrationEvent(event)
       setRegistrationStep(1)
       setTeamSize(3)
       setTeamName('')
       setParticipants(Array.from({ length: 3 }, emptyParticipant))
       setRegistrationErrors({})
+      setSubmitted(false)
+      setSubmitError('')
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
@@ -311,6 +313,38 @@ function App() {
     })
   }
 
+  async function submitTeamRegistration() {
+    setIsSubmitting(true)
+    setSubmitError('')
+
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventId: registrationEvent.eventId || 'zakara-2t',
+          competition: registrationEvent.competition || registrationEvent.title,
+          teamName,
+          teamSize,
+          participants: participants.slice(0, teamSize),
+        }),
+      })
+      const result = await response.json().catch(() => null)
+
+      if (!response.ok || result?.success !== true) {
+        throw new Error(result?.error || 'We could not save your registration. Please try again.')
+      }
+
+      setSubmitted(true)
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'We could not save your registration. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <main
       className={`app-shell${activeBackgroundEvent ? ` has-event-background has-${activeBackgroundEvent.theme}-background` : ''}`}
@@ -345,11 +379,32 @@ function App() {
             <span aria-hidden="true">←</span> Back to competitions
           </button>
           <header className="registration-page-heading">
-            <p className="eyebrow">ZAKARA 2T · TEAM REGISTRATION</p>
+            <p className="eyebrow">ZAKARA 27 · TEAM REGISTRATION</p>
             <h1>{registrationEvent.title}</h1>
             <p>Complete each step to register your team.</p>
           </header>
 
+          {submitted ? (
+            <section className="registration-step-panel success-state" role="status">
+              <div className="success-icon" aria-hidden="true">✓</div>
+              <p className="eyebrow">REGISTRATION SAVED</p>
+              <h2>Team details received</h2>
+              <p>Your registration for <strong>{registrationEvent.title}</strong> was saved. Payment is not verified by this form.</p>
+              <button
+                className="submit-button registration-next-button"
+                type="button"
+                onClick={() => {
+                  setRegistrationEvent(null)
+                  setExpandedCompetitionType(null)
+                  setFlippedCompetitionId(null)
+                  setSubmitted(false)
+                }}
+              >
+                Back to competitions
+              </button>
+            </section>
+          ) : (
+            <>
           <nav className="registration-stepper" aria-label="Registration progress">
             {['Team size', 'Team name', 'Team details', 'Review', 'Payment'].map((stepLabel, index) => {
               const stepNumber = index + 1
@@ -550,18 +605,18 @@ function App() {
                 <li>Complete the ₹200 team payment and save a screenshot.</li>
                 <li>The payment screenshot upload link will be added here.</li>
               </ol>
+              {submitError && <p className="registration-error" role="alert">{submitError}</p>}
               <button
                 className="submit-button registration-next-button"
                 type="button"
-                onClick={() => {
-                  setRegistrationEvent(null)
-                  setExpandedCompetitionType(null)
-                  setFlippedCompetitionId(null)
-                }}
+                onClick={submitTeamRegistration}
+                disabled={isSubmitting}
               >
-                Return to events
+                {isSubmitting ? 'Saving registration…' : 'Submit team registration'}
               </button>
             </section>
+          )}
+            </>
           )}
         </section>
       ) : pageEvent ? (
@@ -686,6 +741,7 @@ function App() {
                             clickEvent.stopPropagation()
                             openRegistration({
                               ...pageEvent,
+                              id: `${pageEvent.id}-${group.id}-${index + 1}`,
                               eventId: pageEvent.id,
                               title: competition.title,
                               competition: competition.title,

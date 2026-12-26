@@ -28,6 +28,31 @@ function resolveEventAndSheet(eventId, competition) {
   return null
 }
 
+function validateParticipant(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+
+  const participant = {
+    name: cleanText(value.name, 120),
+    college: cleanText(value.college, 150),
+    collegeId: cleanText(value.collegeId, 60),
+    personalId: cleanText(value.personalId, 60),
+    mobile: cleanText(value.mobile, 32),
+  }
+
+  if (
+    !participant.name ||
+    !participant.college ||
+    !participant.collegeId ||
+    !participant.personalId ||
+    !participant.mobile ||
+    !/^[+()\d.\-\s]{6,32}$/.test(participant.mobile)
+  ) {
+    return null
+  }
+
+  return participant
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Allow', 'POST')
   if (req.method !== 'POST') {
@@ -41,18 +66,38 @@ module.exports = async function handler(req, res) {
 
   const eventId = cleanText(body.eventId, 40)
   const competition = typeof body.competition === 'string' ? body.competition.trim() : ''
-  const name = cleanText(body.name, 120)
-  const email = cleanText(body.email, 254)
-  const phone = cleanText(body.phone, 32)
   const destination = eventId && resolveEventAndSheet(eventId, competition)
+  let registration
+
+  if (eventId === 'autonix-2027') {
+    const name = cleanText(body.name, 120)
+    const email = cleanText(body.email, 254)
+    const phone = cleanText(body.phone, 32)
+    if (
+      name &&
+      email &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+      phone &&
+      /^[+()\d.\-\s]{6,32}$/.test(phone)
+    ) {
+      registration = { name, email, phone }
+    }
+  } else if (eventId === 'zakara-2t') {
+    const teamName = cleanText(body.teamName, 100)
+    if (
+      teamName &&
+      (body.teamSize === 3 || body.teamSize === 4) &&
+      Array.isArray(body.participants) &&
+      body.participants.length === body.teamSize
+    ) {
+      const participants = body.participants.map(validateParticipant)
+      if (participants.every(Boolean)) registration = { teamName, teamSize: body.teamSize, participants }
+    }
+  }
 
   if (
     !destination ||
-    !name ||
-    !email ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-    !phone ||
-    !/^[+()\d.\-\s]{6,32}$/.test(phone) ||
+    !registration ||
     competition.length > 100
   ) {
     return res.status(400).json({ success: false, error: 'Check the registration details and try again.' })
@@ -93,9 +138,7 @@ module.exports = async function handler(req, res) {
         event: destination.event,
         eventId,
         competition,
-        name,
-        email,
-        phone,
+        ...registration,
       }),
     })
     const result = await response.json().catch(() => null)
