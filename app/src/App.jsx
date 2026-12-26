@@ -4,6 +4,7 @@ import './App.css'
 const events = [
   {
     id: 'zakara-2t',
+    cardNumber: 'NO. 01',
     title: 'ZAKARA 2T',
     category: 'National Symposium',
     theme: 'blue',
@@ -17,6 +18,7 @@ const events = [
   },
   {
     id: 'autonix-2027',
+    cardNumber: 'NO. 02',
     title: 'AUTONIX 2027',
     category: 'Intra College Symposium',
     theme: 'red',
@@ -49,6 +51,7 @@ function PinIcon() {
 
 function App() {
   const [activeEvent, setActiveEvent] = useState(null)
+  const [modalMode, setModalMode] = useState('register')
   const [hoveredEventId, setHoveredEventId] = useState(null)
   const [focusedEventId, setFocusedEventId] = useState(null)
   const [selectedBackgroundId, setSelectedBackgroundId] = useState(null)
@@ -66,11 +69,18 @@ function App() {
 
   function openRegistration(event) {
     setSubmitted(false)
+    setModalMode('register')
+    setActiveEvent(event)
+  }
+
+  function openEventDetails(event) {
+    setModalMode('details')
     setActiveEvent(event)
   }
 
   function closeRegistration() {
     setActiveEvent(null)
+    setModalMode('register')
   }
 
   function handleSubmit(event) {
@@ -83,10 +93,9 @@ function App() {
 
   return (
     <main
-      className={`app-shell${activeBackgroundEvent ? ' has-event-background' : ''}`}
+      className={`app-shell${activeBackgroundEvent ? ` has-event-background has-${activeBackgroundEvent.theme}-background` : ''}`}
       style={{
         '--site-hover-art': `url("${activeBackgroundEvent?.hoverArt || ''}")`,
-        '--site-image-start': activeBackgroundEvent?.theme === 'red' ? '100%' : '-100%',
       }}
     >
       <header className="topbar">
@@ -141,6 +150,14 @@ function App() {
                 }
               }}
             >
+              <div className="card-nameplate">
+                <div>
+                  <span className="card-series">AEA · 2027 EVENT CARD</span>
+                  <h2>{event.title}</h2>
+                </div>
+                <span className="card-number">{event.cardNumber}</span>
+              </div>
+
               <div className="event-visual poster-visual">
                 <span className="category-pill">{event.category}</span>
                 <div className="date-badge">
@@ -149,10 +166,23 @@ function App() {
                 </div>
                 <img className="event-poster" src={event.poster} alt={`${event.title} event poster`} />
                 <span className="poster-index" aria-hidden="true">AEA / 2027</span>
+                <button
+                  className="view-button"
+                  type="button"
+                  onClick={(clickEvent) => {
+                    clickEvent.stopPropagation()
+                    openEventDetails(event)
+                  }}
+                >
+                  View event
+                </button>
               </div>
 
               <div className="event-details">
-                <h2>{event.title}</h2>
+                <div className="event-type-row">
+                  <span>EVENT PROFILE</span>
+                  <span className="event-type-gem" aria-hidden="true" />
+                </div>
                 <p className="description">{event.description}</p>
                 <div className="meta-row">
                   <span><CalendarIcon />{event.time}</span>
@@ -200,6 +230,20 @@ function App() {
                 </p>
                 <button className="submit-button" type="button" onClick={closeRegistration}>
                   Done
+                </button>
+              </div>
+            ) : modalMode === 'details' ? (
+              <div className="event-detail-view">
+                <p className="eyebrow">AEA · EVENT PROFILE</p>
+                <h2 id="registration-title">{activeEvent.title}</h2>
+                <p className="sheet-meta">{activeEvent.category} · {activeEvent.date}</p>
+                <p className="detail-description">{activeEvent.description}</p>
+                <div className="detail-facts">
+                  <span><CalendarIcon />{activeEvent.time}</span>
+                  <span><PinIcon />{activeEvent.location}</span>
+                </div>
+                <button className="submit-button" type="button" onClick={() => openRegistration(activeEvent)}>
+                  Register · {activeEvent.price}
                 </button>
               </div>
             ) : (
