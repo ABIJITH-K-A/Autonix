@@ -5,7 +5,7 @@
   max-width: 1240px;
   min-height: 100vh;
   margin: 0 auto;
-  padding: 130px 28px 64px;
+  padding: 0 28px 64px;
   background: transparent;
 }
 
@@ -72,10 +72,9 @@
 }
 
 .topbar {
-  position: fixed;
+  position: relative;
   z-index: 10;
-  top: 18px;
-  left: 50%;
+  margin: 18px auto 0;
   width: fit-content;
   max-width: calc(100vw - 56px);
   height: 112px;
@@ -92,7 +91,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(18px) saturate(1.3);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  transform: translateX(-50%);
 }
 
 .header-logo {
@@ -813,7 +811,6 @@
 @media (max-width: 700px) {
   .app-shell {
     padding-inline: 20px;
-    padding-top: 114px;
   }
 
   .topbar {
@@ -863,11 +860,10 @@
 @media (max-width: 480px) {
   .app-shell {
     padding-inline: 16px;
-    padding-top: 90px;
   }
 
   .topbar {
-    top: 12px;
+    margin-top: 12px;
     max-width: calc(100vw - 32px);
     height: 78px;
     grid-template-columns: clamp(44px, 16vw, 76px) auto clamp(44px, 16vw, 76px);

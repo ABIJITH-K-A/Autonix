@@ -225,16 +225,17 @@ function App() {
           </article>
           <article className="credit-card">
             <img className="credit-logo" src="/events/ratty.png" alt="Ratty logo" />
-            <span className="credit-role">PERSON</span>
+            <span className="credit-role">FOUNDER</span>
             <h3>Ratty</h3>
             <div className="credit-links">
               <a href="https://www.linkedin.com/in/abijith-k-a-3a858737b?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href="https://www.instagram.com/mr_ratty_?hvrq=anR0a2gwMXVsZmhu&utm_source=qr" target="_blank" rel="noreferrer">Instagram</a>
               <a href="mailto:abijithka2007@gmail.com">Email</a>
             </div>
           </article>
           <article className="credit-card">
             <img className="credit-logo" src="/events/ww.jpeg" alt="WaveWalker logo" />
-            <span className="credit-role">PERSON</span>
+            <span className="credit-role">CO-FOUNDER</span>
             <h3>WaveWalker</h3>
             <div className="credit-links">
               <a href="https://www.linkedin.com/in/suriya-k-s-0b7490234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer">LinkedIn</a>
