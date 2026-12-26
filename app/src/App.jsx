@@ -164,12 +164,22 @@ function getRouteEventId() {
   return routeMatch && events.some((event) => event.id === routeMatch[1]) ? routeMatch[1] : null
 }
 
+function emptyParticipant() {
+  return { name: '', college: '', collegeId: '', personalId: '', mobile: '' }
+}
+
 function App() {
   const [activeEvent, setActiveEvent] = useState(null)
   const [modalMode, setModalMode] = useState('register')
   const [pageEventId, setPageEventId] = useState(getRouteEventId)
   const [expandedCompetitionType, setExpandedCompetitionType] = useState(null)
   const [flippedCompetitionId, setFlippedCompetitionId] = useState(null)
+  const [registrationEvent, setRegistrationEvent] = useState(null)
+  const [registrationStep, setRegistrationStep] = useState(1)
+  const [teamSize, setTeamSize] = useState(3)
+  const [teamName, setTeamName] = useState('')
+  const [participants, setParticipants] = useState(() => Array.from({ length: 3 }, emptyParticipant))
+  const [registrationErrors, setRegistrationErrors] = useState({})
   const [hoveredEventId, setHoveredEventId] = useState(null)
   const [focusedEventId, setFocusedEventId] = useState(null)
   const [selectedBackgroundId, setSelectedBackgroundId] = useState(null)
@@ -201,6 +211,17 @@ function App() {
   }, [])
 
   function openRegistration(event) {
+    if (event.id.startsWith('zakara-2t-')) {
+      setRegistrationEvent(event)
+      setRegistrationStep(1)
+      setTeamSize(3)
+      setTeamName('')
+      setParticipants(Array.from({ length: 3 }, emptyParticipant))
+      setRegistrationErrors({})
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
     setSubmitted(false)
     setModalMode('register')
     setActiveEvent(event)
@@ -243,6 +264,25 @@ function App() {
     setSubmitted(true)
   }
 
+  function resizeTeam(nextSize) {
+    setTeamSize(nextSize)
+    setParticipants((current) => Array.from(
+      { length: nextSize },
+      (_, index) => current[index] || emptyParticipant(),
+    ))
+  }
+
+  function updateParticipant(index, field, value) {
+    setParticipants((current) => current.map((participant, memberIndex) => (
+      memberIndex === index ? { ...participant, [field]: value } : participant
+    )))
+    setRegistrationErrors((current) => {
+      const next = { ...current }
+      delete next[`${index}.${field}`]
+      return next
+    })
+  }
+
   return (
     <main
       className={`app-shell${activeBackgroundEvent ? ` has-event-background has-${activeBackgroundEvent.theme}-background` : ''}`}
@@ -260,7 +300,243 @@ function App() {
         </div>
       </header>
 
-      {pageEvent ? (
+      {registrationEvent ? (
+        <section
+          className={`registration-page registration-page--${pageEvent?.theme || 'blue'}`}
+          style={{ '--event-accent': '#338cff' }}
+        >
+          <button
+            className="back-to-events registration-back-button"
+            type="button"
+            onClick={() => {
+              setRegistrationEvent(null)
+              setExpandedCompetitionType(null)
+              setFlippedCompetitionId(null)
+            }}
+          >
+            <span aria-hidden="true">←</span> Back to competitions
+          </button>
+          <header className="registration-page-heading">
+            <p className="eyebrow">ZAKARA 2T · TEAM REGISTRATION</p>
+            <h1>{registrationEvent.title}</h1>
+            <p>Complete each step to register your team.</p>
+          </header>
+
+          <nav className="registration-stepper" aria-label="Registration progress">
+            {['Team size', 'Team name', 'Team details', 'Review', 'Payment'].map((stepLabel, index) => {
+              const stepNumber = index + 1
+              const isComplete = stepNumber < registrationStep
+              const isCurrent = stepNumber === registrationStep
+              return (
+                <button
+                  className={`registration-step${isCurrent ? ' is-current' : ''}${isComplete ? ' is-complete' : ''}`}
+                  type="button"
+                  key={stepLabel}
+                  disabled={stepNumber > registrationStep}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  onClick={() => stepNumber < registrationStep && setRegistrationStep(stepNumber)}
+                >
+                  <span>{stepNumber}</span>
+                  <small>{stepLabel}</small>
+                </button>
+              )
+            })}
+          </nav>
+
+          {registrationStep === 1 && (
+            <section className="registration-step-panel" aria-labelledby="team-size-title">
+              <p className="eyebrow">STEP 01</p>
+              <h2 id="team-size-title">How many members are registering?</h2>
+              <p className="registration-step-intro">Choose a team of 3 or 4 participants. The team lead is included in this number.</p>
+              <div className="team-size-options">
+                {[3, 4].map((size) => (
+                  <button
+                    className={`team-size-option${teamSize === size ? ' is-selected' : ''}`}
+                    type="button"
+                    key={size}
+                    aria-pressed={teamSize === size}
+                    onClick={() => resizeTeam(size)}
+                  >
+                    <strong>{size}</strong>
+                    <span>{size === 3 ? 'Team lead + 2 members' : 'Team lead + 3 members'}</span>
+                  </button>
+                ))}
+              </div>
+              <button className="submit-button registration-next-button" type="button" onClick={() => setRegistrationStep(2)}>
+                Continue to team name
+              </button>
+            </section>
+          )}
+
+          {registrationStep === 2 && (
+            <form
+              className="registration-step-panel registration-team-name-form"
+              noValidate
+              onSubmit={(formEvent) => {
+                formEvent.preventDefault()
+                if (!teamName.trim()) {
+                  setRegistrationErrors((current) => ({ ...current, teamName: 'Please enter a team name.' }))
+                  return
+                }
+                setRegistrationErrors((current) => {
+                  const next = { ...current }
+                  delete next.teamName
+                  return next
+                })
+                setRegistrationStep(3)
+              }}
+            >
+              <p className="eyebrow">STEP 02</p>
+              <h2>Name your team</h2>
+              <div className="registration-review-event">
+                <span>Selected competition</span>
+                <strong>{registrationEvent.title}</strong>
+              </div>
+              <label className="registration-team-name-label">
+                Team name
+                <input
+                  className={`registration-input${registrationErrors.teamName ? ' is-invalid' : ''}`}
+                  type="text"
+                  value={teamName}
+                  aria-invalid={Boolean(registrationErrors.teamName)}
+                  aria-describedby={registrationErrors.teamName ? 'team-name-error' : undefined}
+                  onChange={(inputEvent) => {
+                    setTeamName(inputEvent.target.value)
+                    if (inputEvent.target.value.trim()) {
+                      setRegistrationErrors((current) => {
+                        const next = { ...current }
+                        delete next.teamName
+                        return next
+                      })
+                    }
+                  }}
+                />
+                {registrationErrors.teamName && <small className="registration-field-error" id="team-name-error" role="alert">{registrationErrors.teamName}</small>}
+              </label>
+              <button className="submit-button registration-next-button" type="submit">Continue to team details</button>
+            </form>
+          )}
+
+          {registrationStep === 3 && (
+            <form
+              className="registration-step-panel registration-member-form"
+              noValidate
+              onSubmit={(formEvent) => {
+                formEvent.preventDefault()
+                const nextErrors = {}
+                const fieldLabels = {
+                  name: 'name',
+                  college: 'college',
+                  collegeId: 'college ID',
+                  personalId: 'personal ID',
+                  mobile: 'mobile number',
+                }
+                participants.slice(0, teamSize).forEach((participant, index) => {
+                  Object.entries(fieldLabels).forEach(([field, label]) => {
+                    if (!participant[field].trim()) nextErrors[`${index}.${field}`] = `Please enter the ${label}.`
+                  })
+                })
+                setRegistrationErrors(nextErrors)
+                if (Object.keys(nextErrors).length === 0) setRegistrationStep(4)
+              }}
+            >
+              <p className="eyebrow">STEP 03</p>
+              <h2>Enter your team details</h2>
+              <p className="registration-step-intro">Add the team lead first, followed by each team member.</p>
+              <div className="registration-member-list">
+                {participants.slice(0, teamSize).map((participant, index) => (
+                  <fieldset className="registration-member-card" key={index}>
+                    <legend>{index === 0 ? 'Team lead' : `Team member ${index}`}</legend>
+                    <label>
+                      Name
+                      <input className={`registration-input${registrationErrors[`${index}.name`] ? ' is-invalid' : ''}`} type="text" value={participant.name} aria-invalid={Boolean(registrationErrors[`${index}.name`])} aria-describedby={registrationErrors[`${index}.name`] ? `member-${index}-name-error` : undefined} onChange={(inputEvent) => updateParticipant(index, 'name', inputEvent.target.value)} />
+                      {registrationErrors[`${index}.name`] && <small className="registration-field-error" id={`member-${index}-name-error`} role="alert">{registrationErrors[`${index}.name`]}</small>}
+                    </label>
+                    <label>
+                      College
+                      <input className={`registration-input${registrationErrors[`${index}.college`] ? ' is-invalid' : ''}`} type="text" value={participant.college} aria-invalid={Boolean(registrationErrors[`${index}.college`])} aria-describedby={registrationErrors[`${index}.college`] ? `member-${index}-college-error` : undefined} onChange={(inputEvent) => updateParticipant(index, 'college', inputEvent.target.value)} />
+                      {registrationErrors[`${index}.college`] && <small className="registration-field-error" id={`member-${index}-college-error`} role="alert">{registrationErrors[`${index}.college`]}</small>}
+                    </label>
+                    <label>
+                      College ID
+                      <input className={`registration-input${registrationErrors[`${index}.collegeId`] ? ' is-invalid' : ''}`} type="text" value={participant.collegeId} aria-invalid={Boolean(registrationErrors[`${index}.collegeId`])} aria-describedby={registrationErrors[`${index}.collegeId`] ? `member-${index}-collegeId-error` : undefined} onChange={(inputEvent) => updateParticipant(index, 'collegeId', inputEvent.target.value)} />
+                      {registrationErrors[`${index}.collegeId`] && <small className="registration-field-error" id={`member-${index}-collegeId-error`} role="alert">{registrationErrors[`${index}.collegeId`]}</small>}
+                    </label>
+                    <label>
+                      Personal ID
+                      <input className={`registration-input${registrationErrors[`${index}.personalId`] ? ' is-invalid' : ''}`} type="text" value={participant.personalId} aria-invalid={Boolean(registrationErrors[`${index}.personalId`])} aria-describedby={registrationErrors[`${index}.personalId`] ? `member-${index}-personalId-error` : undefined} onChange={(inputEvent) => updateParticipant(index, 'personalId', inputEvent.target.value)} />
+                      {registrationErrors[`${index}.personalId`] && <small className="registration-field-error" id={`member-${index}-personalId-error`} role="alert">{registrationErrors[`${index}.personalId`]}</small>}
+                    </label>
+                    <label>
+                      Mobile No.
+                      <input className={`registration-input${registrationErrors[`${index}.mobile`] ? ' is-invalid' : ''}`} type="tel" inputMode="tel" value={participant.mobile} aria-invalid={Boolean(registrationErrors[`${index}.mobile`])} aria-describedby={registrationErrors[`${index}.mobile`] ? `member-${index}-mobile-error` : undefined} onChange={(inputEvent) => updateParticipant(index, 'mobile', inputEvent.target.value)} />
+                      {registrationErrors[`${index}.mobile`] && <small className="registration-field-error" id={`member-${index}-mobile-error`} role="alert">{registrationErrors[`${index}.mobile`]}</small>}
+                    </label>
+                  </fieldset>
+                ))}
+              </div>
+              <button className="submit-button registration-next-button" type="submit">Review registration</button>
+            </form>
+          )}
+
+          {registrationStep === 4 && (
+            <section className="registration-step-panel" aria-labelledby="registration-review-title">
+              <p className="eyebrow">STEP 04</p>
+              <h2 id="registration-review-title">Review your registration</h2>
+              <div className="registration-review-event">
+                <span>Selected competition</span>
+                <strong>{registrationEvent.title}</strong>
+                <small>Team: {teamName}</small>
+                <small>{teamSize} participants · Team lead included</small>
+              </div>
+              <div className="registration-review-members">
+                {participants.slice(0, teamSize).map((participant, index) => (
+                  <article className="registration-review-member" key={index}>
+                    <h3>{index === 0 ? 'Team lead' : `Team member ${index}`}</h3>
+                    <dl>
+                      <div><dt>Name</dt><dd>{participant.name}</dd></div>
+                      <div><dt>College</dt><dd>{participant.college}</dd></div>
+                      <div><dt>College ID</dt><dd>{participant.collegeId}</dd></div>
+                      <div><dt>Personal ID</dt><dd>{participant.personalId}</dd></div>
+                      <div><dt>Mobile No.</dt><dd>{participant.mobile}</dd></div>
+                    </dl>
+                  </article>
+                ))}
+              </div>
+              <div className="registration-fee-row"><span>Team registration fee</span><strong>₹200</strong></div>
+              <button className="submit-button registration-next-button" type="button" onClick={() => setRegistrationStep(5)}>
+                Confirm and continue to payment
+              </button>
+            </section>
+          )}
+
+          {registrationStep === 5 && (
+            <section className="registration-step-panel payment-step-panel" aria-labelledby="payment-step-title">
+              <p className="eyebrow">STEP 05</p>
+              <h2 id="payment-step-title">Complete your payment</h2>
+              <p className="registration-step-intro">Pay the team registration fee of <strong>₹200</strong>.</p>
+              <div className="payment-qr-placeholder" role="img" aria-label="Blank QR code placeholder" />
+              <p className="payment-placeholder-caption">QR code placeholder</p>
+              <ol className="payment-instructions">
+                <li>Scan the QR code with your payment app.</li>
+                <li>Complete the ₹200 team payment and save a screenshot.</li>
+                <li>The payment screenshot upload link will be added here.</li>
+              </ol>
+              <button
+                className="submit-button registration-next-button"
+                type="button"
+                onClick={() => {
+                  setRegistrationEvent(null)
+                  setExpandedCompetitionType(null)
+                  setFlippedCompetitionId(null)
+                }}
+              >
+                Return to events
+              </button>
+            </section>
+          )}
+        </section>
+      ) : pageEvent ? (
         <section
           className={`competition-page competition-page--${pageEvent.theme}`}
           style={{ '--event-accent': pageEvent.theme === 'blue' ? '#338cff' : '#f04432' }}
