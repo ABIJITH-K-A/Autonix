@@ -534,44 +534,9 @@ function App() {
             </div>
           </article>
           <article className="credit-card">
-            <img className="credit-logo" src="/events/ratty.png" alt="Ratty logo" />
+            <img className="credit-logo" src="/events/ratty.png" alt="ABIJITH K A logo" />
             <span className="credit-role">FOUNDER</span>
-            <h3>Ratty</h3>
-            <div className="credit-links">
-              <a href="https://www.linkedin.com/in/abijith-k-a-3a858737b?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href="mailto:abijithka2007@gmail.com">Email</a>
-            </div>
-          </article>
-          <article className="credit-card">
-            <img className="credit-logo" src="/events/ww.jpeg" alt="WaveWalker logo" />
-            <span className="credit-role">CO-FOUNDER</span>
-            <h3>WaveWalker</h3>
-            <div className="credit-links">
-              <a href="https://www.linkedin.com/in/suriya-k-s-0b7490234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href="mailto:suriyakssuriya@gmail.com">Email</a>
-            </div>
-          </article>
-        </div>
-      </footer>
-
-      <footer className="credits-section" aria-labelledby="credits-heading">
-        <div className="section-heading credits-heading">
-          <h2 id="credits-heading"><span />CREDITS</h2>
-          <p>WITH THANKS <span>/</span> 03</p>
-        </div>
-        <div className="credits-grid">
-          <article className="credit-card">
-            <img className="credit-logo" src="/events/ry.jpg" alt="RYNIX logo" />
-            <span className="credit-role">COMPANY</span>
-            <h3>RYNIX</h3>
-            <div className="credit-links">
-              <a href="mailto:tnwebrats@gmail.com">Email</a>
-            </div>
-          </article>
-          <article className="credit-card">
-            <img className="credit-logo" src="/events/ratty.png" alt="Ratty logo" />
-            <span className="credit-role">FOUNDER</span>
-            <h3>Ratty</h3>
+            <h3>ABIJITH K A</h3>
             <div className="credit-links">
               <a href="https://www.linkedin.com/in/abijith-k-a-3a858737b?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noreferrer">LinkedIn</a>
               <a href="https://www.instagram.com/mr_ratty_?hvrq=anR0a2gwMXVsZmhu&utm_source=qr" target="_blank" rel="noreferrer">Instagram</a>
@@ -579,9 +544,9 @@ function App() {
             </div>
           </article>
           <article className="credit-card">
-            <img className="credit-logo" src="/events/ww.jpeg" alt="WaveWalker logo" />
+            <img className="credit-logo" src="/events/ww.jpeg" alt="SURIYA K S logo" />
             <span className="credit-role">CO-FOUNDER</span>
-            <h3>WaveWalker</h3>
+            <h3>SURIYA K S</h3>
             <div className="credit-links">
               <a href="https://www.linkedin.com/in/suriya-k-s-0b7490234?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer">LinkedIn</a>
               <a href="mailto:suriyakssuriya@gmail.com">Email</a>
