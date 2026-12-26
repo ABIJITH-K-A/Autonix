@@ -37,10 +37,7 @@ function doPost(event) {
       const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID)
       const sheet = spreadsheet.getSheetByName(destination.sheetName) ||
         spreadsheet.insertSheet(destination.sheetName)
-      if (sheet.getLastRow() === 0) {
-        sheet.appendRow(registration.headers)
-      }
-      sheet.appendRow(registration.row)
+      appendRegistration(sheet, registration)
     } finally {
       lock.releaseLock()
     }
@@ -50,6 +47,32 @@ function doPost(event) {
     console.error('Registration write failed:', error)
     return jsonResponse({ success: false, error: 'Unable to save registration.' })
   }
+}
+
+function appendRegistration(sheet, registration) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(registration.headers)
+    sheet.appendRow(registration.row)
+    return
+  }
+
+  const existingHeaders = sheet
+    .getRange(1, 1, 1, sheet.getLastColumn())
+    .getValues()[0]
+    .map(String)
+  const missingHeaders = registration.headers.filter((header) => !existingHeaders.includes(header))
+  if (missingHeaders.length > 0) {
+    sheet.getRange(1, existingHeaders.length + 1, 1, missingHeaders.length)
+      .setValues([missingHeaders])
+  }
+
+  const valuesByHeader = {}
+  registration.headers.forEach((header, index) => {
+    valuesByHeader[header] = registration.row[index]
+  })
+  sheet.appendRow(existingHeaders.concat(missingHeaders).map((header) => (
+    Object.prototype.hasOwnProperty.call(valuesByHeader, header) ? valuesByHeader[header] : ''
+  )))
 }
 
 function getDestination(eventId, competition) {
@@ -64,52 +87,33 @@ function getDestination(eventId, competition) {
 }
 
 function getRegistration(eventId, request, destination, competition) {
-  if (eventId === 'autonix-2027') {
-    const name = textValue(request.name, 120)
-    const email = textValue(request.email, 254)
-    const phone = textValue(request.phone, 32)
-    if (
-      !name ||
-      !email ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !phone ||
-      !/^[+()\d.\-\s]{6,32}$/.test(phone)
-    ) {
-      return null
-    }
-    return {
-      headers: ['Submitted At', 'Event', 'Competition', 'Full Name', 'Email', 'Phone'],
-      row: [
-        new Date(),
-        destination.event,
-        safeCell(competition),
-        safeCell(name),
-        safeCell(email),
-        safeCell(phone),
-      ],
-    }
-  }
-
+  const expectedTeamSizes = [3, 4]
+  const teamName = textValue(request.teamName, 100)
+  const paymentScreenshotLink = eventId === 'zakara-2t'
+    ? httpsUrlValue(request.paymentScreenshotLink, 2048)
+    : ''
   if (
-    eventId !== 'zakara-2t' ||
-    ![3, 4].includes(request.teamSize) ||
+    (eventId !== 'autonix-2027' && eventId !== 'zakara-2t') ||
+    !expectedTeamSizes.includes(request.teamSize) ||
+    !teamName ||
+    (eventId === 'zakara-2t' && !paymentScreenshotLink) ||
     !Array.isArray(request.participants) ||
     request.participants.length !== request.teamSize
   ) {
     return null
   }
 
-  const teamName = textValue(request.teamName, 100)
-  const participants = request.participants.map(validateParticipant)
-  if (!teamName || !participants.every(Boolean)) return null
+  const participants = request.participants.map((participant) => validateParticipant(participant, eventId))
+  if (!participants.every(Boolean)) return null
 
   const fields = [
     { key: 'name', label: 'Name' },
     { key: 'college', label: 'College' },
-    { key: 'collegeId', label: 'College ID' },
-    { key: 'personalId', label: 'Personal ID' },
-    { key: 'mobile', label: 'Mobile' },
+    { key: 'department', label: 'Department' },
+    { key: 'year', label: 'Year' },
   ]
+  if (eventId === 'autonix-2027') fields.push({ key: 'rollNo', label: 'Roll No.' })
+  fields.push({ key: 'email', label: 'Email' }, { key: 'mobile', label: 'Mobile' })
   const headers = ['Submitted At', 'Event', 'Competition', 'Team Name', 'Team Size']
   const row = [
     new Date(),
@@ -126,24 +130,41 @@ function getRegistration(eventId, request, destination, competition) {
       row.push(participants[index] ? safeCell(participants[index][field.key]) : '')
     })
   }
+  if (paymentScreenshotLink) {
+    headers.push('Payment Screenshot Drive Link')
+    row.push(safeCell(paymentScreenshotLink))
+  }
 
   return { headers, row }
 }
 
-function validateParticipant(value) {
+function httpsUrlValue(value, maxLength) {
+  const text = textValue(value, maxLength)
+  return text && /^https:\/\/\S+$/i.test(text) ? text : ''
+}
+
+function validateParticipant(value, eventId) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const participant = {
     name: textValue(value.name, 120),
     college: textValue(value.college, 150),
-    collegeId: textValue(value.collegeId, 60),
-    personalId: textValue(value.personalId, 60),
+    department: textValue(value.department, 120),
+    year: textValue(value.year, 40),
+    ...(eventId === 'autonix-2027' ? { rollNo: textValue(value.rollNo, 60) } : {}),
+    email: textValue(value.email, 254),
     mobile: textValue(value.mobile, 32),
   }
+  const validEmail = eventId === 'autonix-2027'
+    ? /^[^\s@]+@kongu\.edu$/i.test(participant.email)
+    : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participant.email)
   if (
     !participant.name ||
     !participant.college ||
-    !participant.collegeId ||
-    !participant.personalId ||
+    !participant.department ||
+    !participant.year ||
+    (eventId === 'autonix-2027' && !participant.rollNo) ||
+    !participant.email ||
+    !validEmail ||
     !participant.mobile ||
     !/^[+()\d.\-\s]{6,32}$/.test(participant.mobile)
   ) {

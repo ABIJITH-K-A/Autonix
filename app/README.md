@@ -13,7 +13,7 @@ The registration form sends submissions to a Vercel API function, which forwards
 - `sign Quest`
 - `Mechanic Says`
 
-The Apps Script creates a missing tab and adds column headers to an empty tab. AUTONIX entries contain the registrant's name, email, and phone. ZAKARA entries contain one row per team, with the team name, size, and details for up to four participants.
+The Apps Script creates a missing tab and adds column headers to an empty tab. Each competition in AUTONIX and ZAKARA has its own registration page. AUTONIX registrations require a team name and three or four participants; each participant's name, college, department, year, roll number, `@kongu.edu` email, and mobile number are recorded. ZAKARA registrations require a team name and three or four participants; each participant's name, college, department, year, email, and mobile number are recorded with the payment screenshot's HTTPS Drive link. ZAKARA registration costs ₹200 per head; payment is not verified by the form.
 
 1. Open the registration spreadsheet and choose **Extensions → Apps Script**.
 2. Replace the editor contents with [`Code.gs`](../google-apps-script/Code.gs) and save.

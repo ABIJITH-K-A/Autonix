@@ -15,6 +15,16 @@ function cleanText(value, maxLength) {
   return text && text.length <= maxLength ? text : null
 }
 
+function cleanHttpsUrl(value, maxLength) {
+  const text = cleanText(value, maxLength)
+  if (!text) return null
+  try {
+    return new URL(text).protocol === 'https:' ? text : null
+  } catch {
+    return null
+  }
+}
+
 function resolveEventAndSheet(eventId, competition) {
   if (eventId === 'autonix-2027') {
     return { event: 'AUTONIX 2027', sheetName: 'AUTONIX 2027' }
@@ -28,22 +38,30 @@ function resolveEventAndSheet(eventId, competition) {
   return null
 }
 
-function validateParticipant(value) {
+function validateParticipant(value, eventId) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
 
   const participant = {
     name: cleanText(value.name, 120),
     college: cleanText(value.college, 150),
-    collegeId: cleanText(value.collegeId, 60),
-    personalId: cleanText(value.personalId, 60),
+    department: cleanText(value.department, 120),
+    year: cleanText(value.year, 40),
+    ...(eventId === 'autonix-2027' ? { rollNo: cleanText(value.rollNo, 60) } : {}),
+    email: cleanText(value.email, 254),
     mobile: cleanText(value.mobile, 32),
   }
+  const validEmail = eventId === 'autonix-2027'
+    ? participant.email && /^[^\s@]+@kongu\.edu$/i.test(participant.email)
+    : participant.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participant.email)
 
   if (
     !participant.name ||
     !participant.college ||
-    !participant.collegeId ||
-    !participant.personalId ||
+    !participant.department ||
+    !participant.year ||
+    (eventId === 'autonix-2027' && !participant.rollNo) ||
+    !participant.email ||
+    !validEmail ||
     !participant.mobile ||
     !/^[+()\d.\-\s]{6,32}$/.test(participant.mobile)
   ) {
@@ -69,29 +87,24 @@ module.exports = async function handler(req, res) {
   const destination = eventId && resolveEventAndSheet(eventId, competition)
   let registration
 
-  if (eventId === 'autonix-2027') {
-    const name = cleanText(body.name, 120)
-    const email = cleanText(body.email, 254)
-    const phone = cleanText(body.phone, 32)
-    if (
-      name &&
-      email &&
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-      phone &&
-      /^[+()\d.\-\s]{6,32}$/.test(phone)
-    ) {
-      registration = { name, email, phone }
-    }
-  } else if (eventId === 'zakara-2t') {
+  if (eventId === 'autonix-2027' || eventId === 'zakara-2t') {
     const teamName = cleanText(body.teamName, 100)
+    const expectedTeamSizes = [3, 4]
+    const paymentScreenshotLink = eventId === 'zakara-2t'
+      ? cleanHttpsUrl(body.paymentScreenshotLink, 2048)
+      : null
     if (
       teamName &&
-      (body.teamSize === 3 || body.teamSize === 4) &&
+      expectedTeamSizes.includes(body.teamSize) &&
+      (eventId === 'autonix-2027' || paymentScreenshotLink) &&
       Array.isArray(body.participants) &&
       body.participants.length === body.teamSize
     ) {
-      const participants = body.participants.map(validateParticipant)
-      if (participants.every(Boolean)) registration = { teamName, teamSize: body.teamSize, participants }
+      const participants = body.participants.map((participant) => validateParticipant(participant, eventId))
+      if (participants.every(Boolean)) {
+        registration = { teamName, teamSize: body.teamSize, participants }
+        if (paymentScreenshotLink) registration.paymentScreenshotLink = paymentScreenshotLink
+      }
     }
   }
 

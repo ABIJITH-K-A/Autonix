@@ -1355,7 +1355,6 @@
   box-shadow: 0 0 10px rgba(109, 224, 160, 0.65);
 }
 
-.register-button,
 .submit-button {
   border: 0;
   cursor: pointer;
@@ -1365,114 +1364,9 @@
   transition: filter 160ms ease, transform 160ms ease;
 }
 
-.register-button:hover,
 .submit-button:hover {
   filter: brightness(1.12);
   transform: translateY(-1px);
-}
-
-.register-button {
-  min-width: 112px;
-  height: 42px;
-  border-radius: 5px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-}
-
-.register-button.registered {
-  color: #75dfa7;
-  background: #153023;
-  box-shadow: none;
-}
-
-.modal-backdrop {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(3, 5, 8, 0.78);
-  backdrop-filter: blur(7px);
-}
-
-.registration-sheet {
-  position: relative;
-  width: 100%;
-  max-height: 92vh;
-  overflow-y: auto;
-  padding: 30px 22px calc(24px + env(safe-area-inset-bottom));
-  border: 1px solid #2a303a;
-  border-radius: 16px 16px 0 0;
-  color: #f4f5f6;
-  background: #11151c;
-  box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.45);
-}
-
-.registration-sheet .eyebrow {
-  color: #ff6651;
-}
-
-.registration-sheet h2 {
-  margin: 0;
-  color: #f4f5f6;
-  font-size: 26px;
-  letter-spacing: -0.8px;
-}
-
-.sheet-meta {
-  margin: 8px 0 22px;
-  color: #a1a7b0;
-  font-size: 13px;
-}
-
-.close-button {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  color: #c6c9ce;
-  background: #252a33;
-  cursor: pointer;
-  font-size: 24px;
-  line-height: 1;
-}
-
-.registration-sheet form {
-  display: grid;
-  gap: 15px;
-}
-
-.registration-sheet label {
-  display: grid;
-  gap: 7px;
-  color: #c2c6cd;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.registration-sheet input {
-  width: 100%;
-  height: 52px;
-  padding: 0 14px;
-  border: 1px solid #343a45;
-  border-radius: 6px;
-  outline: none;
-  color: #f4f5f6;
-  background: #0b0e13;
-  font-size: 16px;
-}
-
-.registration-sheet input::placeholder {
-  color: #767d88;
-}
-
-.registration-sheet input:focus {
-  border-color: #ff5944;
-  box-shadow: 0 0 0 3px rgba(240, 68, 50, 0.16);
 }
 
 .submit-button {
@@ -1572,73 +1466,7 @@
   font-size: 14px;
 }
 
-.registration-stepper {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 22px;
-}
-
-.registration-step {
-  position: relative;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  color: #9299a4;
-  background: rgba(10, 13, 19, 0.7);
-  text-align: left;
-  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
-}
-
-.registration-step:not(:disabled) {
-  cursor: pointer;
-}
-
-.registration-step:disabled {
-  opacity: 0.48;
-}
-
-.registration-step > span {
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border: 1px solid #48505c;
-  border-radius: 50%;
-  color: inherit;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.registration-step small {
-  overflow: hidden;
-  font-size: 10px;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.registration-step.is-current,
-.registration-step.is-complete {
-  border-color: color-mix(in srgb, var(--event-accent-bright) 60%, transparent);
-  color: #f0f5ff;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--event-accent) 20%, #111722), rgba(8, 12, 19, 0.94));
-  box-shadow: inset 0 0 0 1px rgba(87, 181, 255, 0.08), 0 0 18px color-mix(in srgb, var(--event-accent) 10%, transparent);
-}
-
-.registration-step.is-current > span,
-.registration-step.is-complete > span {
-  border-color: var(--event-accent);
-  color: #fff;
-  background: var(--event-accent);
-}
-
-.registration-step-panel {
+.registration-panel {
   position: relative;
   overflow: hidden;
   padding: clamp(18px, 3.2vw, 30px);
@@ -1648,7 +1476,7 @@
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.32), 0 0 26px color-mix(in srgb, var(--event-accent) 8%, transparent), inset 0 0 0 1px rgba(255, 255, 255, 0.045);
 }
 
-.registration-step-panel::before {
+.registration-panel::before {
   position: absolute;
   top: 0;
   left: 26px;
@@ -1659,28 +1487,31 @@
   pointer-events: none;
 }
 
-.registration-step-panel > .eyebrow {
+.registration-panel > .eyebrow {
   color: var(--event-accent);
 }
 
-.registration-step-panel > h2 {
+.registration-panel > h2 {
   margin: 0;
   color: #f5f6f7;
   font-size: clamp(22px, 3vw, 30px);
 }
 
-.registration-step-intro {
+.registration-intro {
   margin: 10px 0 22px;
   color: #aeb5bf;
   font-size: 13px;
   line-height: 1.6;
 }
 
-.registration-step-intro strong {
-  color: #fff;
+.registration-team-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
 }
 
-.registration-team-name-label {
+.registration-team-controls label {
   display: grid;
   gap: 7px;
   color: #c2c6cd;
@@ -1705,64 +1536,6 @@
 .registration-page .registration-input:focus {
   border-color: var(--event-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--event-accent) 19%, transparent);
-}
-
-.registration-page .registration-input.is-invalid,
-.registration-page .registration-input.is-invalid:focus {
-  border-color: #ff554d;
-  box-shadow: 0 0 0 3px rgba(255, 85, 77, 0.18);
-}
-
-.registration-field-error {
-  display: block;
-  margin-top: 1px;
-  color: #ff8179;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.team-size-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-.team-size-option {
-  min-height: 112px;
-  display: grid;
-  align-content: center;
-  gap: 7px;
-  padding: 16px;
-  border: 1px solid rgba(122, 161, 206, 0.24);
-  border-radius: 10px;
-  color: #f5f6f7;
-  background: linear-gradient(145deg, rgba(18, 27, 40, 0.94), rgba(7, 10, 15, 0.96));
-  cursor: pointer;
-  text-align: left;
-  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
-}
-
-.team-size-option:hover {
-  transform: translateY(-2px);
-}
-
-.team-size-option.is-selected {
-  border-color: var(--event-accent-bright);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--event-accent) 24%, #121b2a), #0b1018 78%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--event-accent) 45%, transparent), 0 0 22px color-mix(in srgb, var(--event-accent) 12%, transparent);
-}
-
-.team-size-option strong {
-  color: var(--event-accent);
-  font-size: 30px;
-  line-height: 1;
-}
-
-.team-size-option span {
-  color: #b6bdc7;
-  font-size: 11px;
 }
 
 .registration-next-button {
@@ -1828,148 +1601,49 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--event-accent) 19%, transparent);
 }
 
-.registration-member-card input.is-invalid,
-.registration-member-card input.is-invalid:focus {
-  border-color: #ff554d;
-  box-shadow: 0 0 0 3px rgba(255, 85, 77, 0.18);
-}
-
-.registration-review-event {
+.payment-details {
   display: grid;
-  gap: 6px;
-  margin: 18px 0;
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--event-accent) 36%, transparent);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--event-accent) 8%, #0b0e13);
-}
-
-.registration-review-event span,
-.registration-review-event small {
-  color: #aeb5bf;
-  font-size: 11px;
-}
-
-.registration-review-event strong {
-  color: #fff;
-  font-size: 18px;
-}
-
-.registration-review-members {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.registration-review-member {
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid rgba(86, 145, 207, 0.22);
-  border-radius: 9px;
-  background: linear-gradient(145deg, rgba(14, 21, 31, 0.96), rgba(7, 10, 15, 0.96));
-}
-
-.registration-review-member h3 {
-  margin: 0 0 10px;
-  color: color-mix(in srgb, var(--event-accent) 72%, #fff 28%);
-  font-size: 12px;
-  text-transform: uppercase;
-}
-
-.registration-review-member dl {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-}
-
-.registration-review-member dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.registration-review-member dt {
-  color: #9299a4;
-  font-size: 10px;
-}
-
-.registration-review-member dd {
-  min-width: 0;
-  margin: 0;
-  color: #eef0f3;
-  font-size: 11px;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.registration-fee-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 18px;
-  padding: 16px 2px 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  color: #c5cad2;
-  font-size: 14px;
-}
-
-.registration-fee-row strong {
-  color: #fff;
-  font-size: 24px;
-}
-
-.payment-step-panel {
+  justify-items: center;
+  gap: 14px;
+  padding: 22px 0 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   text-align: center;
 }
 
-.payment-qr-placeholder {
+.payment-details h2 {
+  margin: 0;
+  color: #f5f6f7;
+  font-size: 20px;
+}
+
+.payment-details img {
   width: min(58vw, 230px);
   aspect-ratio: 1;
-  margin: 22px auto 8px;
+  object-fit: contain;
   border: 8px solid #fff;
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px color-mix(in srgb, var(--event-accent-bright) 45%, transparent), 0 0 28px color-mix(in srgb, var(--event-accent) 20%, transparent);
 }
 
-.payment-placeholder-caption {
+.payment-details p {
   margin: 0;
-  color: #8e97a3;
-  font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  color: #f5f6f7;
+  font-size: 16px;
+  font-weight: 800;
 }
 
-.payment-instructions {
-  width: min(100%, 520px);
+.payment-details label {
+  width: min(100%, 560px);
   display: grid;
-  gap: 10px;
-  margin: 22px auto;
-  padding-left: 22px;
-  color: #bbc1ca;
-  font-size: 13px;
-  line-height: 1.55;
+  gap: 8px;
+  color: #c2c6cd;
+  font-size: 12px;
+  font-weight: 800;
   text-align: left;
 }
 
 @media (max-width: 700px) {
-  .registration-step {
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    min-height: 64px;
-    padding: 7px 3px;
-    text-align: center;
-  }
-
-  .registration-step small {
-    max-width: 100%;
-    font-size: 9px;
-    text-align: center;
-  }
-
   .app-shell {
     padding-inline: 20px;
   }
@@ -2052,6 +1726,14 @@
 }
 
 @media (max-width: 480px) {
+  .registration-team-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .registration-member-card {
+    grid-template-columns: 1fr;
+  }
+
   .app-shell {
     padding-inline: 16px;
   }
@@ -2244,38 +1926,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.detail-description {
-  margin: 12px 0 18px;
-  color: #d3d5da;
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-.detail-facts {
-  display: grid;
-  gap: 12px;
-  margin: 0 0 22px;
-  color: #c3c7ce;
-  font-size: 12px;
-}
-
-.detail-facts span {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.detail-facts svg {
-  width: 16px;
-  height: 16px;
-  color: #ff6651;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 @media (prefers-reduced-motion: reduce) {
