@@ -11,7 +11,7 @@ const events = [
     location: 'Automobile Department',
     description: 'A national-level technical symposium to accelerate, compete, and innovate.',
     price: 'Registration open',
-    poster: '/events/zakara-2t.jpeg',
+    poster: '/events/ZAKARA%E2%80%9927%20Neon%20Racing%20Poster.png',
   },
   {
     id: 'autonix-2027',
@@ -22,7 +22,7 @@ const events = [
     location: 'Automobile Department',
     description: 'An intra-college technical and non-technical symposium for future innovators.',
     price: 'Registration open',
-    poster: '/events/autonix-2027.jpeg',
+    poster: '/events/AUTONIX%202027%20Racing%20Championship.png',
   },
 ]
 
