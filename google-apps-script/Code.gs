@@ -1,14 +1,38 @@
-const SPREADSHEET_ID = '1yzqFWK9QzQLsFa-oJX4G_eR1enq-zwTiwMooN6-sD3Q'
-
-const ZAKARA_SHEETS = {
-  'paper presentation': 'paper presentation',
-  'technical quiz': 'technical Quiz',
-  'cad modelling': 'CAD Modelling',
-  'identify the components': 'Identify the components',
-  'mind to model': 'Mind to model',
-  'visual quest': 'visual quest',
-  'sign quest': 'sign Quest',
-  'mechanic says': 'Mechanic Says',
+const EVENT_DESTINATIONS = {
+  'zakara-2t': {
+    event: 'ZAKARA 27',
+    spreadsheetIds: {
+      technical: '1_slSZhzfs_H3QoUBp0lbl_I8H6ThiO7qHXjjwGaOnbg',
+      'non-technical': '152T6dFDn6Bhpg7_npaZKk0Ob9f1qDJYqpbve9HKeX1Y',
+    },
+    competitions: {
+      'paper presentation': { category: 'technical', sheetName: 'Paper Presentation' },
+      'technical quiz': { category: 'technical', sheetName: 'Technical Quiz' },
+      'cad modelling': { category: 'technical', sheetName: 'CAD Modelling' },
+      'identify the components': { category: 'technical', sheetName: 'Identify the Components' },
+      'mind to model': { category: 'non-technical', sheetName: 'Mind to Model' },
+      'visual quest': { category: 'non-technical', sheetName: 'Visual Quest' },
+      'sign quest': { category: 'non-technical', sheetName: 'Sign Quest' },
+      'mechanic says': { category: 'non-technical', sheetName: 'Mechanic Says' },
+    },
+  },
+  'autonix-2027': {
+    event: 'AUTONIX 2027',
+    spreadsheetIds: {
+      technical: '1L4U9gr57myQNQvPDm8Ofis--8EV5Wsn0Rl9AA118-qY',
+      'non-technical': '13fk-fOPGoxRxGspPt59Gza8QU-rS1DotCtUDosoQt40',
+    },
+    competitions: {
+      'paper presentation': { category: 'technical', sheetName: 'Paper Presentation' },
+      'technical quiz': { category: 'technical', sheetName: 'Technical Quiz' },
+      'cad modelling': { category: 'technical', sheetName: 'CAD Modelling' },
+      'identify the components': { category: 'technical', sheetName: 'Identify the Components' },
+      'robo rush': { category: 'non-technical', sheetName: 'ROBO Rush' },
+      'sound of speed': { category: 'non-technical', sheetName: 'SOUND of speed' },
+      'car modification and auction': { category: 'non-technical', sheetName: 'Car Modification and Auction' },
+      'guess the beast': { category: 'non-technical', sheetName: 'Guess the Beast' },
+    },
+  },
 }
 
 function doPost(event) {
@@ -34,9 +58,8 @@ function doPost(event) {
     const lock = LockService.getScriptLock()
     lock.waitLock(10000)
     try {
-      const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID)
-      const sheet = spreadsheet.getSheetByName(destination.sheetName) ||
-        spreadsheet.insertSheet(destination.sheetName)
+      const spreadsheet = SpreadsheetApp.openById(destination.spreadsheetId)
+      const sheet = getOrCreateSheet(spreadsheet, destination.sheetName)
       appendRegistration(sheet, registration)
     } finally {
       lock.releaseLock()
@@ -47,6 +70,30 @@ function doPost(event) {
     console.error('Registration write failed:', error)
     return jsonResponse({ success: false, error: 'Unable to save registration.' })
   }
+}
+
+function setupRegistrationSheets() {
+  const lock = LockService.getScriptLock()
+  lock.waitLock(10000)
+  try {
+    const spreadsheets = {}
+    Object.keys(EVENT_DESTINATIONS).forEach((eventId) => {
+      const event = EVENT_DESTINATIONS[eventId]
+      Object.keys(event.competitions).forEach((competitionName) => {
+        const competition = event.competitions[competitionName]
+        const spreadsheetId = event.spreadsheetIds[competition.category]
+        const spreadsheet = spreadsheets[spreadsheetId] ||
+          (spreadsheets[spreadsheetId] = SpreadsheetApp.openById(spreadsheetId))
+        getOrCreateSheet(spreadsheet, competition.sheetName)
+      })
+    })
+  } finally {
+    lock.releaseLock()
+  }
+}
+
+function getOrCreateSheet(spreadsheet, sheetName) {
+  return spreadsheet.getSheetByName(sheetName) || spreadsheet.insertSheet(sheetName)
 }
 
 function appendRegistration(sheet, registration) {
@@ -76,14 +123,14 @@ function appendRegistration(sheet, registration) {
 }
 
 function getDestination(eventId, competition) {
-  if (eventId === 'autonix-2027') {
-    return { event: 'AUTONIX 2027', sheetName: 'AUTONIX 2027' }
+  const event = EVENT_DESTINATIONS[eventId]
+  const competitionDestination = event && event.competitions[competition.toLowerCase()]
+  if (!competitionDestination) return null
+  return {
+    event: event.event,
+    spreadsheetId: event.spreadsheetIds[competitionDestination.category],
+    sheetName: competitionDestination.sheetName,
   }
-  if (eventId === 'zakara-2t') {
-    const sheetName = ZAKARA_SHEETS[competition.toLowerCase()]
-    if (sheetName) return { event: 'ZAKARA 27', sheetName: sheetName }
-  }
-  return null
 }
 
 function getRegistration(eventId, request, destination, competition) {

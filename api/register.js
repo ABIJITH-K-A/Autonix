@@ -1,12 +1,30 @@
-const ZAKARA_SHEETS = {
-  'paper presentation': 'paper presentation',
-  'technical quiz': 'technical Quiz',
-  'cad modelling': 'CAD Modelling',
-  'identify the components': 'Identify the components',
-  'mind to model': 'Mind to model',
-  'visual quest': 'visual quest',
-  'sign quest': 'sign Quest',
-  'mechanic says': 'Mechanic Says',
+const EVENT_DESTINATIONS = {
+  'zakara-2t': {
+    event: 'ZAKARA 27',
+    competitions: {
+      'paper presentation': 'technical',
+      'technical quiz': 'technical',
+      'cad modelling': 'technical',
+      'identify the components': 'technical',
+      'mind to model': 'non-technical',
+      'visual quest': 'non-technical',
+      'sign quest': 'non-technical',
+      'mechanic says': 'non-technical',
+    },
+  },
+  'autonix-2027': {
+    event: 'AUTONIX 2027',
+    competitions: {
+      'paper presentation': 'technical',
+      'technical quiz': 'technical',
+      'cad modelling': 'technical',
+      'identify the components': 'technical',
+      'robo rush': 'non-technical',
+      'sound of speed': 'non-technical',
+      'car modification and auction': 'non-technical',
+      'guess the beast': 'non-technical',
+    },
+  },
 }
 
 function cleanText(value, maxLength) {
@@ -26,16 +44,9 @@ function cleanHttpsUrl(value, maxLength) {
 }
 
 function resolveEventAndSheet(eventId, competition) {
-  if (eventId === 'autonix-2027') {
-    return { event: 'AUTONIX 2027', sheetName: 'AUTONIX 2027' }
-  }
-
-  if (eventId === 'zakara-2t') {
-    const sheetName = ZAKARA_SHEETS[competition.toLowerCase()]
-    if (sheetName) return { event: 'ZAKARA 27', sheetName }
-  }
-
-  return null
+  const event = EVENT_DESTINATIONS[eventId]
+  if (!event || !event.competitions[competition.toLowerCase()]) return null
+  return { event: event.event }
 }
 
 function validateParticipant(value, eventId) {
