@@ -474,6 +474,14 @@ function App() {
                 Your team registration for <strong>{registrationEvent.title}</strong> was saved.
                 {isZakaraRegistration && ' Payment will be verified separately.'}
               </p>
+              <div className="success-details" aria-label="Registration details">
+                <p><span>Event</span><strong>{pageEvent?.title}</strong></p>
+                <p><span>Team</span><strong>{teamName}</strong></p>
+                <p><span>Members</span><strong>{teamSize}</strong></p>
+                {pageEvent?.date && <p><span>Date</span><strong>{pageEvent.date}</strong></p>}
+                {pageEvent?.time && <p><span>Time</span><strong>{pageEvent.time}</strong></p>}
+                {pageEvent?.location && <p><span>Location</span><strong>{pageEvent.location}</strong></p>}
+              </div>
               {confirmationEmailStatus === 'sent' && (
                 <>
                   <p>A registration confirmation email was sent to each team member's registered email address.</p>
@@ -918,7 +926,7 @@ function App() {
             </div>
           </article>
           <article className="credit-card">
-            <img className="credit-logo" src="/events/ww.jpeg" alt="SURIYA K S logo" />
+            <img className="credit-logo" src="/events/wavewalker.jpeg" alt="SURIYA K S logo" />
             <span className="credit-role">CO-FOUNDER</span>
             <h3>SURIYA K S</h3>
             <div className="credit-links">

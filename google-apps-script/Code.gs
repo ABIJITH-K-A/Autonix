@@ -214,21 +214,62 @@ function sendRegistrationConfirmations(emailDetails) {
     const body = [
       'Hello ' + participant.name + ',',
       '',
-      'Your team registration has been received.',
+      'You are officially registered. Keep this email as your confirmation for event participation at your college.',
       '',
       'Event: ' + emailDetails.event,
       'Competition: ' + emailDetails.competition,
       'Team name: ' + emailDetails.teamName,
+      'Team size: ' + emailDetails.participants.length + ' members',
       '',
-      'Your submitted details:',
+      'Your participant details:',
       ...details,
+      '',
+      'Please keep these details for your reference. If you have questions, contact the event organizers.',
     ].join('\n')
+
+    const accent = emailDetails.event === 'ZAKARA 27' ? '#338cff' : '#f04432'
+    const detailRows = [
+      ['Name', participant.name],
+      ['Email', participant.email],
+      ['College', participant.college],
+      ['Department', participant.department],
+      ['Year', participant.year],
+      ...(participant.rollNo ? [['Roll No.', participant.rollNo]] : []),
+      ['Mobile', participant.mobile],
+    ].map(([label, value]) => (
+      '<tr>' +
+        '<td style="padding:9px 12px;color:#aeb5bf;border-bottom:1px solid #263241;font-size:13px">' + escapeHtml(label) + '</td>' +
+        '<td style="padding:9px 12px;color:#f5f6f7;border-bottom:1px solid #263241;font-size:13px;font-weight:600">' + escapeHtml(value) + '</td>' +
+      '</tr>'
+    )).join('')
+    const htmlBody =
+      '<div style="margin:0;padding:32px 12px;background:#080b11;font-family:Arial,Helvetica,sans-serif;color:#f5f6f7">' +
+        '<div style="max-width:600px;margin:0 auto;border:1px solid #263241;border-radius:16px;overflow:hidden;background:#111923">' +
+          '<div style="height:4px;background:' + accent + '"></div>' +
+          '<div style="padding:28px 28px 12px">' +
+            '<p style="margin:0 0 10px;color:' + accent + ';font-size:11px;font-weight:700;letter-spacing:2px">REGISTRATION CONFIRMED</p>' +
+            '<h1 style="margin:0 0 14px;font-size:26px;line-height:1.2;color:#fff">You’re on the list, ' + escapeHtml(participant.name) + '!</h1>' +
+            '<p style="margin:0;color:#c2c6cd;font-size:14px;line-height:1.65">Your team registration is confirmed. Keep this email handy; you may need to show it at your college as proof of event participation.</p>' +
+          '</div>' +
+          '<div style="margin:16px 28px;padding:16px;border:1px solid #263241;border-radius:10px;background:#0b1119">' +
+            '<p style="margin:0 0 8px;color:#8f9baa;font-size:11px;font-weight:700;letter-spacing:1.5px">EVENT DETAILS</p>' +
+            '<p style="margin:0 0 6px;color:#fff;font-size:16px;font-weight:700">' + escapeHtml(emailDetails.event) + '</p>' +
+            '<p style="margin:0;color:#c2c6cd;font-size:13px;line-height:1.6">Competition: ' + escapeHtml(emailDetails.competition) + '<br>Team: ' + escapeHtml(emailDetails.teamName) + '<br>Team size: ' + emailDetails.participants.length + ' members</p>' +
+          '</div>' +
+          '<div style="padding:4px 28px 24px">' +
+            '<p style="margin:8px 0;color:#8f9baa;font-size:11px;font-weight:700;letter-spacing:1.5px">YOUR PARTICIPANT DETAILS</p>' +
+            '<table role="presentation" style="width:100%;border-collapse:collapse;background:#0b1119;border:1px solid #263241;border-radius:10px">' + detailRows + '</table>' +
+            '<p style="margin:18px 0 0;color:#aeb5bf;font-size:12px;line-height:1.6">If you cannot find this message in your inbox later, check Spam, Junk, or Promotions. Thank you for registering!</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
 
     try {
       MailApp.sendEmail({
         to: participant.email,
         subject: 'Registration confirmation: ' + emailDetails.event,
         body,
+        htmlBody,
       })
       sent += 1
     } catch (error) {
@@ -241,6 +282,15 @@ function sendRegistrationConfirmations(emailDetails) {
     confirmationEmailsSent: sent,
     confirmationEmailsFailed: failed,
   }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 function httpsUrlValue(value, maxLength) {
