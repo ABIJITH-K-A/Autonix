@@ -189,6 +189,23 @@ function getRouteRegistration() {
   }
 }
 
+function isErrorRoute() {
+  const pathname = window.location.pathname
+  if (pathname === '/') return false
+
+  const eventRouteMatch = pathname.match(/^\/events\/([^/]+)\/?$/)
+  if (eventRouteMatch) {
+    return !events.some((event) => event.id === eventRouteMatch[1])
+  }
+
+  const registrationRouteMatch = pathname.match(/^\/events\/([^/]+)\/register\/([^/]+)\/?$/)
+  if (registrationRouteMatch) {
+    return getRouteRegistration() === null
+  }
+
+  return true
+}
+
 function emptyParticipant() {
   return { name: '', college: '', department: '', year: '', rollNo: '', email: '', mobile: '' }
 }
@@ -207,6 +224,7 @@ function App() {
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [showErrorPage, setShowErrorPage] = useState(isErrorRoute)
   const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId || pageEventId
   const activeBackgroundEvent = events.find((event) => event.id === activeBackgroundId)
   const pageEvent = events.find((event) => event.id === pageEventId)
@@ -226,6 +244,7 @@ function App() {
       setParticipants(Array.from({ length: 4 }, emptyParticipant))
       setTeamSize(4)
       setTeamName('')
+      setShowErrorPage(isErrorRoute())
     }
 
     window.addEventListener('popstate', syncRoute)
@@ -236,6 +255,7 @@ function App() {
     const eventId = event.eventId || event.id
     const slug = competitionSlug(event.competition)
     window.history.pushState({}, '', `/events/${eventId}/register/${slug}`)
+    setShowErrorPage(false)
     setPageEventId(eventId)
     setRegistrationEvent({ ...event, eventId })
     setParticipants(Array.from({ length: 4 }, emptyParticipant))
@@ -248,6 +268,7 @@ function App() {
 
   function openEventDetails(event) {
     window.history.pushState({}, '', `/events/${event.id}`)
+    setShowErrorPage(false)
     setPageEventId(event.id)
     setSelectedBackgroundId(event.id)
     setExpandedCompetitionType(null)
@@ -257,6 +278,7 @@ function App() {
 
   function returnToEvents() {
     window.history.pushState({}, '', '/')
+    setShowErrorPage(false)
     setPageEventId(null)
     setRegistrationEvent(null)
     setSelectedBackgroundId(null)
@@ -339,7 +361,46 @@ function App() {
         </div>
       </header>
 
-      {registrationEvent ? (
+      {showErrorPage ? (
+        <section className="error-page" role="main" aria-labelledby="error-page-title">
+          <div className="error-page-code" aria-hidden="true">404</div>
+          <p className="eyebrow">PAGE NOT FOUND</p>
+          <h1 id="error-page-title">We lost this route.</h1>
+          <p className="error-page-copy">
+            The address may be incorrect or the page may no longer be available.
+            Contact the admin or event organizers if you need help.
+          </p>
+          <button
+            className="submit-button error-page-button"
+            type="button"
+            onClick={returnToEvents}
+          >
+            Return to events
+          </button>
+
+          <div className="error-contact-grid" aria-label="Admin and event organizer contacts">
+            <article className="error-contact-card">
+              <img src="/events/ratty.png" alt="Abijith K A" />
+              <div>
+                <span>Website admin · Ratty</span>
+                <h2>ABIJITH K A</h2>
+                <div className="error-contact-links">
+                  <a href="mailto:abijithka2007@gmail.com">Email</a>
+                  <a href="https://www.instagram.com/mr_ratty_?hvrq=anR0a2gwMXVsZmhu&utm_source=qr" target="_blank" rel="noreferrer">Instagram</a>
+                </div>
+              </div>
+            </article>
+            <article className="error-contact-card">
+              <div className="error-contact-placeholder" aria-hidden="true">AEA</div>
+              <div>
+                <span>Event organizers</span>
+                <h2>Organizer contact details</h2>
+                <p className="error-contact-pending">Details will be added here soon.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      ) : registrationEvent ? (
         <section
           className={`registration-page registration-page--${pageEvent?.theme || 'blue'}`}
           style={{ '--event-accent': pageEvent?.theme === 'red' ? '#f04432' : '#338cff' }}
