@@ -208,7 +208,20 @@ module.exports = async function handler(req, res) {
       })
     }
 
-    return res.status(200).json({ success: true })
+    const confirmationEmailsSent = Number.isInteger(result.confirmationEmailsSent) &&
+      result.confirmationEmailsSent >= 0
+      ? result.confirmationEmailsSent
+      : null
+    const confirmationEmailsFailed = Number.isInteger(result.confirmationEmailsFailed) &&
+      result.confirmationEmailsFailed >= 0
+      ? result.confirmationEmailsFailed
+      : null
+
+    return res.status(200).json({
+      success: true,
+      confirmationEmailsSent,
+      confirmationEmailsFailed,
+    })
   } catch {
     return res.status(502).json({
       success: false,

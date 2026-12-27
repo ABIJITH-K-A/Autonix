@@ -65,7 +65,8 @@ function doPost(event) {
       lock.releaseLock()
     }
 
-    return jsonResponse({ success: true })
+    const emailResult = sendRegistrationConfirmations(registration.emailDetails)
+    return jsonResponse({ success: true, ...emailResult })
   } catch (error) {
     console.error('Registration write failed:', error)
     return jsonResponse({ success: false, error: 'Unable to save registration.' })
@@ -90,6 +91,7 @@ function setupRegistrationSheets() {
   } finally {
     lock.releaseLock()
   }
+  MailApp.getRemainingDailyQuota()
 }
 
 function getOrCreateSheet(spreadsheet, sheetName) {
@@ -182,7 +184,63 @@ function getRegistration(eventId, request, destination, competition) {
     row.push(safeCell(paymentScreenshotLink))
   }
 
-  return { headers, row }
+  return {
+    headers,
+    row,
+    emailDetails: {
+      event: destination.event,
+      competition,
+      teamName,
+      participants,
+    },
+  }
+}
+
+function sendRegistrationConfirmations(emailDetails) {
+  let sent = 0
+  let failed = 0
+
+  emailDetails.participants.forEach((participant, index) => {
+    const details = [
+      'Name: ' + participant.name,
+      'Email: ' + participant.email,
+      'College: ' + participant.college,
+      'Department: ' + participant.department,
+      'Year: ' + participant.year,
+    ]
+    if (participant.rollNo) details.push('Roll No.: ' + participant.rollNo)
+    details.push('Mobile: ' + participant.mobile)
+
+    const body = [
+      'Hello ' + participant.name + ',',
+      '',
+      'Your team registration has been received.',
+      '',
+      'Event: ' + emailDetails.event,
+      'Competition: ' + emailDetails.competition,
+      'Team name: ' + emailDetails.teamName,
+      '',
+      'Your submitted details:',
+      ...details,
+    ].join('\n')
+
+    try {
+      MailApp.sendEmail({
+        to: participant.email,
+        subject: 'Registration confirmation: ' + emailDetails.event,
+        body,
+      })
+      sent += 1
+    } catch (error) {
+      failed += 1
+      console.error('Registration confirmation email failed for participant ' + (index + 1) + ':', error)
+    }
+  })
+
+  return {
+    confirmationEmailsSent: sent,
+    confirmationEmailsFailed: failed,
+  }
 }
 
 function httpsUrlValue(value, maxLength) {

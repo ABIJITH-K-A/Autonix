@@ -222,6 +222,7 @@ function App() {
   const [focusedEventId, setFocusedEventId] = useState(null)
   const [selectedBackgroundId, setSelectedBackgroundId] = useState(null)
   const [submitted, setSubmitted] = useState(false)
+  const [confirmationEmailStatus, setConfirmationEmailStatus] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [showErrorPage, setShowErrorPage] = useState(isErrorRoute)
@@ -240,6 +241,7 @@ function App() {
       setExpandedCompetitionType(null)
       setFlippedCompetitionId(null)
       setSubmitted(false)
+      setConfirmationEmailStatus(null)
       setSubmitError('')
       setParticipants(Array.from({ length: 4 }, emptyParticipant))
       setTeamSize(4)
@@ -262,6 +264,7 @@ function App() {
     setTeamSize(4)
     setTeamName('')
     setSubmitted(false)
+    setConfirmationEmailStatus(null)
     setSubmitError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -303,6 +306,7 @@ function App() {
     setExpandedCompetitionType(null)
     setFlippedCompetitionId(null)
     setSubmitted(false)
+    setConfirmationEmailStatus(null)
     setSubmitError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -311,6 +315,7 @@ function App() {
     formEvent.preventDefault()
     setIsSubmitting(true)
     setSubmitError('')
+    setConfirmationEmailStatus(null)
 
     try {
       const formData = new FormData(formEvent.currentTarget)
@@ -334,6 +339,17 @@ function App() {
         throw new Error(result?.error || 'We could not save your registration. Please try again.')
       }
 
+      const expectedEmailCount = participants.slice(0, teamSize).length
+      const hasEmailStatus = Number.isInteger(result.confirmationEmailsSent) &&
+        Number.isInteger(result.confirmationEmailsFailed) &&
+        result.confirmationEmailsSent + result.confirmationEmailsFailed === expectedEmailCount
+      setConfirmationEmailStatus(
+        !hasEmailStatus
+          ? 'unknown'
+          : result.confirmationEmailsSent === expectedEmailCount
+            ? 'sent'
+            : 'partial',
+      )
       setSubmitted(true)
     } catch (error) {
       setSubmitError(
@@ -427,6 +443,15 @@ function App() {
                 Your team registration for <strong>{registrationEvent.title}</strong> was saved.
                 {isZakaraRegistration && ' Payment will be verified separately.'}
               </p>
+              {confirmationEmailStatus === 'sent' && (
+                <p>Confirmation emails were sent to each team member's registered email address.</p>
+              )}
+              {confirmationEmailStatus === 'partial' && (
+                <p>Registration was saved, but we could not send a confirmation email to every team member.</p>
+              )}
+              {confirmationEmailStatus === 'unknown' && (
+                <p>Registration was saved, but confirmation email delivery could not be confirmed.</p>
+              )}
               <button
                 className="submit-button registration-next-button"
                 type="button"
@@ -699,8 +724,8 @@ function App() {
         <>
       <section className="hero-section">
         <div className="hero-copy-block">
-          <p className="eyebrow"><span className="eyebrow-line" /> AEA · 2027 RACE SEASON</p>
-          <h1>Built for the<br /><span>fast lane.</span></h1>
+          <p className="eyebrow"><span className="eyebrow-line" /> AEA 2027 Events</p>
+          <h1><strong>Put your skills to the test</strong> and find out how well your knowledge holds up against real-world challenges.</h1>
           <p className="hero-copy">Two events. One starting grid. Find your next challenge and make it count.</p>
           <div className="hero-actions">
             <a className="hero-cta" href="#events">
