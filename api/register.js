@@ -285,8 +285,10 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      confirmationEmailsSent,
-      confirmationEmailsFailed,
+      message: 'Registration completed.',
+      confirmationEmailsSent: confirmationEmailsSent ?? 0,
+      confirmationEmailsFailed: confirmationEmailsFailed ?? 0,
+      emailResults: Array.isArray(result.emailResults) ? result.emailResults : [],
     })
   } catch {
     return res.status(502).json({
