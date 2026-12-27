@@ -368,13 +368,18 @@ function App() {
       }}
     >
       <header className="topbar">
-        <div className="header-logo-slot">
+        <div className="header-logo-slot header-logo-left-slot">
           <img className="header-logo header-logo-left" src="/events/l2.png" alt="I-GAUGE logo" />
         </div>
-        <img className="header-logo header-logo-center" src="/events/kec.png" alt="Kongu Engineering College logo" />
-        <div className="header-logo-slot">
+        <div className="header-center-group">
+          <img className="header-logo header-logo-center" src="/events/kec.png" alt="Kongu Engineering College logo" />
+          <span className="header-location-label">PERUNDURAI, ERODE - 638 060</span>
+        </div>
+        <div className="header-logo-slot header-logo-right-slot">
           <img className="header-logo header-logo-right" src="/events/l1.png" alt="AEA logo" />
         </div>
+        <div className="header-department-label">DEPARTMENT OF AUTOMOBILE ENGINEERING</div>
+        <div className="header-association-label">AUTOMOBILE ENGINEERING ASSOCIATION</div>
       </header>
 
       {showErrorPage ? (
