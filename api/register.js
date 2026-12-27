@@ -43,6 +43,48 @@ function cleanHttpsUrl(value, maxLength) {
   }
 }
 
+function getGoogleDriveFileId(value) {
+  const text = cleanHttpsUrl(value, 2048)
+  if (!text) return null
+
+  try {
+    const url = new URL(text)
+    if (url.hostname !== 'drive.google.com') return null
+
+    const filePathMatch = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]{10,})\/(?:view|edit)?\/?$/)
+    const queryFileId = url.pathname === '/open' || url.pathname === '/uc'
+      ? url.searchParams.get('id')
+      : null
+    const fileId = filePathMatch?.[1] || queryFileId
+    return fileId && /^[A-Za-z0-9_-]{10,}$/.test(fileId) ? fileId : null
+  } catch {
+    return null
+  }
+}
+
+async function verifyGoogleDriveFile(fileId) {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  try {
+    const response = await fetch(
+      `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`,
+      {
+        method: 'GET',
+        headers: { Range: 'bytes=0-0' },
+        signal: controller.signal,
+      },
+    )
+    const contentType = response.headers?.get?.('content-type') || ''
+    const isAvailableFile = response.ok && !contentType.toLowerCase().includes('text/html')
+    await response.body?.cancel()
+    return isAvailableFile
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 function isValidEmail(value, eventId) {
   if (typeof value !== 'string' || value.length > 254) return false
 
@@ -132,23 +174,30 @@ module.exports = async function handler(req, res) {
   const destination = eventId && resolveEventAndSheet(eventId, competition)
   let registration
 
+  if (eventId === 'zakara-27' && !getGoogleDriveFileId(body.paymentScreenshotLink)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Enter a valid Google Drive file link for the payment screenshot.',
+    })
+  }
+
   if (eventId === 'autonix-2027' || eventId === 'zakara-27') {
     const teamName = cleanText(body.teamName, 100)
     const expectedTeamSizes = [3, 4]
-    const paymentScreenshotLink = eventId === 'zakara-27'
-      ? cleanHttpsUrl(body.paymentScreenshotLink, 2048)
+    const paymentScreenshotFileId = eventId === 'zakara-27'
+      ? getGoogleDriveFileId(body.paymentScreenshotLink)
       : null
     if (
       teamName &&
       expectedTeamSizes.includes(body.teamSize) &&
-      (eventId === 'autonix-2027' || paymentScreenshotLink) &&
+      (eventId === 'autonix-2027' || paymentScreenshotFileId) &&
       Array.isArray(body.participants) &&
       body.participants.length === body.teamSize
     ) {
       const participants = body.participants.map((participant) => validateParticipant(participant, eventId))
       if (participants.every(Boolean)) {
         registration = { teamName, teamSize: body.teamSize, participants }
-        if (paymentScreenshotLink) registration.paymentScreenshotLink = paymentScreenshotLink
+        if (paymentScreenshotFileId) registration.paymentScreenshotLink = cleanHttpsUrl(body.paymentScreenshotLink, 2048)
       }
     }
   }
@@ -159,6 +208,23 @@ module.exports = async function handler(req, res) {
     competition.length > 100
   ) {
     return res.status(400).json({ success: false, error: 'Check the registration details and try again.' })
+  }
+
+  if (eventId === 'zakara-27') {
+    const fileId = getGoogleDriveFileId(body.paymentScreenshotLink)
+    const driveFileAvailable = await verifyGoogleDriveFile(fileId)
+    if (driveFileAvailable === false) {
+      return res.status(400).json({
+        success: false,
+        error: 'The payment screenshot link is not accessible. Check the Drive link and set sharing to “Anyone with the link”, then try again.',
+      })
+    }
+    if (driveFileAvailable === null) {
+      return res.status(503).json({
+        success: false,
+        error: 'We could not verify the payment screenshot link right now. Please try again in a moment.',
+      })
+    }
   }
 
   const scriptUrl = process.env.GOOGLE_APPS_SCRIPT_URL

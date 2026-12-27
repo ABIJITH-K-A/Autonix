@@ -210,6 +210,23 @@ function emptyParticipant() {
   return { name: '', college: '', department: '', year: '', rollNo: '', email: '', mobile: '' }
 }
 
+function getRegistrationValidationErrors(form) {
+  if (!form) return []
+  return Array.from(form.querySelectorAll('input, select, textarea'))
+    .filter((field) => !field.disabled && (
+      !field.validity.valid || (field.type === 'text' && field.required && !field.value.trim())
+    ))
+    .map((field) => {
+      const labelNode = Array.from(field.closest('label')?.childNodes || [])
+        .find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+      const label = labelNode?.textContent.trim() || field.name || 'This field'
+      const message = field.type === 'text' && !field.value.trim()
+        ? 'Enter a value; spaces alone are not accepted.'
+        : field.validationMessage
+      return `${label}: ${message}`
+    })
+}
+
 function App() {
   const [pageEventId, setPageEventId] = useState(getRouteEventId)
   const [expandedCompetitionType, setExpandedCompetitionType] = useState(null)
@@ -225,6 +242,7 @@ function App() {
   const [confirmationEmailStatus, setConfirmationEmailStatus] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [validationErrors, setValidationErrors] = useState([])
   const [showErrorPage, setShowErrorPage] = useState(isErrorRoute)
   const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId || pageEventId
   const activeBackgroundEvent = events.find((event) => event.id === activeBackgroundId)
@@ -313,6 +331,14 @@ function App() {
 
   async function submitTeamRegistration(formEvent) {
     formEvent.preventDefault()
+    const form = formEvent.currentTarget
+    const errors = getRegistrationValidationErrors(form)
+    setValidationErrors(errors)
+    if (errors.length) {
+      form.querySelector(':invalid:not(:disabled)')?.focus()
+      return
+    }
+
     setIsSubmitting(true)
     setSubmitError('')
     setConfirmationEmailStatus(null)
@@ -449,27 +475,37 @@ function App() {
                 {isZakaraRegistration && ' Payment will be verified separately.'}
               </p>
               {confirmationEmailStatus === 'sent' && (
-                <p>Confirmation emails were sent to each team member's registered email address.</p>
+                <>
+                  <p>A registration confirmation email was sent to each team member's registered email address.</p>
+                  <p>Keep this email safe. You may need to show it at your college to confirm your event participation.</p>
+                  <p>If it is not in your inbox, check your Spam, Junk, or Promotions folder. You can also search your mailbox for “registration confirmation”.</p>
+                </>
               )}
               {confirmationEmailStatus === 'partial' && (
-                <p>Registration was saved, but we could not send a confirmation email to every team member.</p>
+                <p>Registration was saved, but we could not confirm that an email reached every team member. Check your Inbox, Spam, Junk, and Promotions folders, and contact the organizers if a team member cannot find the confirmation. Keep the email safe to show at your college as proof of event participation.</p>
               )}
               {confirmationEmailStatus === 'unknown' && (
-                <p>Registration was saved, but confirmation email delivery could not be confirmed.</p>
+                <p>Registration was saved, but we could not confirm email delivery. Check your Inbox, Spam, Junk, and Promotions folders. Keep the confirmation email safe to show at your college as proof of event participation, and contact the organizers if it does not arrive.</p>
               )}
               <button
                 className="submit-button registration-next-button"
                 type="button"
-                onClick={returnToCompetitionPage}
+                onClick={returnToEvents}
               >
-                Back to competitions
+                Back to main page
               </button>
             </section>
           ) : (
             <form
               className="registration-panel registration-form"
               onSubmit={submitTeamRegistration}
+              onInput={(inputEvent) => {
+                if (validationErrors.length) {
+                  setValidationErrors(getRegistrationValidationErrors(inputEvent.currentTarget))
+                }
+              }}
               aria-busy={isSubmitting}
+              noValidate
             >
               <p className="eyebrow">TEAM DETAILS</p>
               <h2>Register your team</h2>
@@ -570,7 +606,8 @@ function App() {
                       name="paymentScreenshotLink"
                       type="url"
                       placeholder="https://drive.google.com/file/d/..."
-                      pattern="https://.+"
+                      pattern="https://drive[.]google[.]com/(file/d/[A-Za-z0-9_-]{10,}(/view)?/?([?].*)?|open[?]id=[A-Za-z0-9_-]{10,}.*|uc[?].*id=[A-Za-z0-9_-]{10,}.*)"
+                      title="Enter a Google Drive file link, such as drive.google.com/file/d/FILE_ID/view."
                       maxLength={2048}
                       required
                       disabled={isSubmitting}
@@ -578,6 +615,14 @@ function App() {
                     <span className="registration-field-hint">Make sure the Drive link is public or shared with anyone who has the link.</span>
                   </label>
                 </section>
+              )}
+              {validationErrors.length > 0 && (
+                <div className="registration-validation-summary" role="alert" aria-live="polite">
+                  <p>Please fix the following fields:</p>
+                  <ul>
+                    {validationErrors.map((error, index) => <li key={`${index}-${error}`}>{error}</li>)}
+                  </ul>
+                </div>
               )}
               {submitError && <p className="registration-error" role="alert">{submitError}</p>}
               <button className="submit-button registration-next-button" type="submit" disabled={isSubmitting}>
