@@ -1,5 +1,5 @@
 const EVENT_DESTINATIONS = {
-  'zakara-2t': {
+  'zakara-27': {
     event: 'ZAKARA 27',
     competitions: {
       'paper presentation': 'technical',
@@ -98,10 +98,10 @@ module.exports = async function handler(req, res) {
   const destination = eventId && resolveEventAndSheet(eventId, competition)
   let registration
 
-  if (eventId === 'autonix-2027' || eventId === 'zakara-2t') {
+  if (eventId === 'autonix-2027' || eventId === 'zakara-27') {
     const teamName = cleanText(body.teamName, 100)
     const expectedTeamSizes = [3, 4]
-    const paymentScreenshotLink = eventId === 'zakara-2t'
+    const paymentScreenshotLink = eventId === 'zakara-27'
       ? cleanHttpsUrl(body.paymentScreenshotLink, 2048)
       : null
     if (

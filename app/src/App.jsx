@@ -3,7 +3,7 @@ import './App.css'
 
 const events = [
   {
-    id: 'zakara-2t',
+    id: 'zakara-27',
     cardNumber: 'NO. 01',
     title: 'ZAKARA 27',
     category: 'National Symposium',
@@ -174,7 +174,7 @@ function getRouteRegistration() {
 
   const event = events.find((item) => item.id === routeMatch[1])
   if (!event) return null
-  const groups = event.id === 'zakara-2t' ? zakaraCompetitionGroups : competitionGroups
+  const groups = event.id === 'zakara-27' ? zakaraCompetitionGroups : competitionGroups
   const competition = groups
     .flatMap((group) => group.competitions)
     .find((item) => competitionSlug(item.title) === routeMatch[2])
@@ -210,8 +210,8 @@ function App() {
   const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId || pageEventId
   const activeBackgroundEvent = events.find((event) => event.id === activeBackgroundId)
   const pageEvent = events.find((event) => event.id === pageEventId)
-  const activeCompetitionGroups = pageEvent?.id === 'zakara-2t' ? zakaraCompetitionGroups : competitionGroups
-  const isZakaraRegistration = registrationEvent?.eventId === 'zakara-2t'
+  const activeCompetitionGroups = pageEvent?.id === 'zakara-27' ? zakaraCompetitionGroups : competitionGroups
+  const isZakaraRegistration = registrationEvent?.eventId === 'zakara-27'
 
   useEffect(() => {
     function syncRoute() {
@@ -296,12 +296,12 @@ function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          eventId: registrationEvent.eventId || 'zakara-2t',
+          eventId: registrationEvent.eventId || 'zakara-27',
           competition: registrationEvent.competition || registrationEvent.title,
           teamName,
           teamSize,
           participants: participants.slice(0, teamSize),
-          ...(registrationEvent.eventId === 'zakara-2t'
+          ...(registrationEvent.eventId === 'zakara-27'
             ? { paymentScreenshotLink: formData.get('paymentScreenshotLink') }
             : {}),
         }),

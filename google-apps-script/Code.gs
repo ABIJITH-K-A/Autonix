@@ -1,5 +1,5 @@
 const EVENT_DESTINATIONS = {
-  'zakara-2t': {
+  'zakara-27': {
     event: 'ZAKARA 27',
     spreadsheetIds: {
       technical: '1_slSZhzfs_H3QoUBp0lbl_I8H6ThiO7qHXjjwGaOnbg',
@@ -136,14 +136,14 @@ function getDestination(eventId, competition) {
 function getRegistration(eventId, request, destination, competition) {
   const expectedTeamSizes = [3, 4]
   const teamName = textValue(request.teamName, 100)
-  const paymentScreenshotLink = eventId === 'zakara-2t'
+  const paymentScreenshotLink = eventId === 'zakara-27'
     ? httpsUrlValue(request.paymentScreenshotLink, 2048)
     : ''
   if (
-    (eventId !== 'autonix-2027' && eventId !== 'zakara-2t') ||
+    (eventId !== 'autonix-2027' && eventId !== 'zakara-27') ||
     !expectedTeamSizes.includes(request.teamSize) ||
     !teamName ||
-    (eventId === 'zakara-2t' && !paymentScreenshotLink) ||
+    (eventId === 'zakara-27' && !paymentScreenshotLink) ||
     !Array.isArray(request.participants) ||
     request.participants.length !== request.teamSize
   ) {
