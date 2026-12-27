@@ -16,3 +16,13 @@ Each competition in AUTONIX and ZAKARA has its own registration page. AUTONIX re
 The secret stays server-side; do not add it to frontend environment variables. Spreadsheet IDs are in the Apps Script source and are not credentials; anyone with access to that source can see them. Restrict spreadsheet sharing to intended accounts—IDs alone do not grant access. Confirmation email failures do not undo a saved registration; the form reports when delivery could not be confirmed. Payment is not verified by the form.
 
 For local development with the deployed function and environment variables, use `vercel dev` from the repository root.
+
+## Send a local test confirmation email
+
+The development-only `POST /api/test-email` endpoint sends one sample confirmation to `suriyassuriya@gmail.com` and does not write a registration to Sheets. It is disabled when `NODE_ENV` or `VERCEL_ENV` is `production`. The request accepts only an event ID and competition; the sample participant and recipient are fixed in the server code.
+
+After updating and redeploying the Apps Script code above, start `vercel dev` from the repository root and send this request from PowerShell:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri 'http://localhost:3000/api/test-email' -ContentType 'application/json' -Body '{"eventId":"autonix-2027","competition":"Paper Presentation"}'
+```

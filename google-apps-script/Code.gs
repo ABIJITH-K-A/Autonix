@@ -35,12 +35,18 @@ const EVENT_DESTINATIONS = {
   },
 }
 
+const REGISTRATION_TEST_RECIPIENT = 'suriyassuriya@gmail.com'
+
 function doPost(event) {
   try {
     const request = JSON.parse(event.postData.contents)
     const expectedSecret = PropertiesService.getScriptProperties().getProperty('REGISTRATION_SECRET')
     if (!expectedSecret || request.secret !== expectedSecret) {
       return jsonResponse({ success: false, error: 'Unauthorized request.' })
+    }
+
+    if (request.action === 'test-registration-email') {
+      return jsonResponse(sendTestRegistrationConfirmation(request.eventId, request.competition))
     }
 
     const eventId = textValue(request.eventId, 40)
@@ -68,8 +74,37 @@ function doPost(event) {
     const emailResult = sendRegistrationConfirmations(registration.emailDetails)
     return jsonResponse({ success: true, ...emailResult })
   } catch (error) {
-    console.error('Registration write failed:', error)
-    return jsonResponse({ success: false, error: 'Unable to save registration.' })
+    console.error('Registration request failed:', error)
+    return jsonResponse({ success: false, error: 'Unable to process registration request.' })
+  }
+}
+
+function sendTestRegistrationConfirmation(eventId, competition) {
+  const cleanEventId = textValue(eventId, 40)
+  const cleanCompetition = textValue(competition, 100)
+  const destination = getDestination(cleanEventId, cleanCompetition)
+  if (!destination) return { success: false, error: 'Invalid test email details.' }
+
+  const participant = {
+    name: 'Alex Kumar',
+    email: REGISTRATION_TEST_RECIPIENT,
+    college: 'Kongu Engineering College',
+    department: 'Automobile Engineering',
+    year: '2nd year',
+    ...(cleanEventId === 'autonix-2027' ? { rollNo: '24AU001' } : {}),
+    mobile: '9876543210',
+  }
+  const emailResult = sendRegistrationConfirmations({
+    event: destination.event,
+    competition: destination.sheetName,
+    teamName: 'Velocity Crew',
+    teamSize: 3,
+    participants: [participant],
+  })
+
+  return {
+    success: emailResult.confirmationEmailsSent === 1 && emailResult.confirmationEmailsFailed === 0,
+    ...emailResult,
   }
 }
 
@@ -199,6 +234,7 @@ function getRegistration(eventId, request, destination, competition) {
 function sendRegistrationConfirmations(emailDetails) {
   let sent = 0
   let failed = 0
+  const teamSize = emailDetails.teamSize || emailDetails.participants.length
 
   emailDetails.participants.forEach((participant, index) => {
     const details = [
@@ -219,7 +255,7 @@ function sendRegistrationConfirmations(emailDetails) {
       'Event: ' + emailDetails.event,
       'Competition: ' + emailDetails.competition,
       'Team name: ' + emailDetails.teamName,
-      'Team size: ' + emailDetails.participants.length + ' members',
+      'Team size: ' + teamSize + ' members',
       '',
       'Your participant details:',
       ...details,
@@ -254,7 +290,7 @@ function sendRegistrationConfirmations(emailDetails) {
           '<div style="margin:16px 28px;padding:16px;border:1px solid #263241;border-radius:10px;background:#0b1119">' +
             '<p style="margin:0 0 8px;color:#8f9baa;font-size:11px;font-weight:700;letter-spacing:1.5px">EVENT DETAILS</p>' +
             '<p style="margin:0 0 6px;color:#fff;font-size:16px;font-weight:700">' + escapeHtml(emailDetails.event) + '</p>' +
-            '<p style="margin:0;color:#c2c6cd;font-size:13px;line-height:1.6">Competition: ' + escapeHtml(emailDetails.competition) + '<br>Team: ' + escapeHtml(emailDetails.teamName) + '<br>Team size: ' + emailDetails.participants.length + ' members</p>' +
+            '<p style="margin:0;color:#c2c6cd;font-size:13px;line-height:1.6">Competition: ' + escapeHtml(emailDetails.competition) + '<br>Team: ' + escapeHtml(emailDetails.teamName) + '<br>Team size: ' + teamSize + ' members</p>' +
           '</div>' +
           '<div style="padding:4px 28px 24px">' +
             '<p style="margin:8px 0;color:#8f9baa;font-size:11px;font-weight:700;letter-spacing:1.5px">YOUR PARTICIPANT DETAILS</p>' +
