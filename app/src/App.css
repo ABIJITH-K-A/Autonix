@@ -1522,9 +1522,26 @@
 }
 
 .success-state {
+  isolation: isolate;
   padding: 24px 4px 4px;
   text-align: center;
   animation: registration-success-in 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.success-state::after {
+  position: absolute;
+  z-index: -1;
+  inset: 10% 8%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 14% 22%, color-mix(in srgb, var(--event-accent) 70%, white) 0 1px, transparent 2px),
+    radial-gradient(circle at 84% 18%, color-mix(in srgb, var(--event-accent) 55%, white) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 61%, color-mix(in srgb, var(--event-accent) 55%, white) 0 1px, transparent 2px),
+    radial-gradient(circle at 8% 72%, color-mix(in srgb, var(--event-accent) 70%, white) 0 1.5px, transparent 2.5px);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  animation: registration-success-sparkle 1.5s 180ms ease-out both;
 }
 
 .success-icon {
@@ -1539,6 +1556,11 @@
   box-shadow: 0 0 30px color-mix(in srgb, var(--event-accent) 35%, transparent);
   font-size: 30px;
   animation: registration-success-pop 540ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.success-check {
+  display: block;
+  animation: registration-check-draw 480ms 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .success-details {
@@ -1558,6 +1580,18 @@
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.035);
+  animation: registration-detail-in 420ms both;
+}
+
+.success-details p:nth-child(1) { animation-delay: 140ms; }
+.success-details p:nth-child(2) { animation-delay: 210ms; }
+.success-details p:nth-child(3) { animation-delay: 280ms; }
+.success-details p:nth-child(4) { animation-delay: 350ms; }
+.success-details p:nth-child(5) { animation-delay: 420ms; }
+.success-details p:nth-child(6) { animation-delay: 490ms; }
+
+.success-state .registration-next-button {
+  animation: registration-detail-in 420ms 520ms both;
 }
 
 .success-details span {
@@ -1585,9 +1619,30 @@
   100% { opacity: 1; transform: scale(1) rotate(0); }
 }
 
+@keyframes registration-check-draw {
+  0% { opacity: 0; transform: translateY(5px) scale(0.2) rotate(-20deg); }
+  68% { opacity: 1; transform: translateY(0) scale(1.2) rotate(8deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+@keyframes registration-success-sparkle {
+  0% { opacity: 0; transform: scale(0.78); }
+  24% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+@keyframes registration-detail-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .success-state,
-  .success-icon {
+  .success-icon,
+  .success-check,
+  .success-state::after,
+  .success-details p,
+  .success-state .registration-next-button {
     animation: none;
   }
 }
@@ -1821,6 +1876,13 @@
   color: #c2c6cd;
   font-size: 12px;
   font-weight: 800;
+}
+
+.registration-control-title {
+  display: flex;
+  min-height: 2.4em;
+  align-items: flex-end;
+  line-height: 1.2;
 }
 
 .registration-page .registration-input {

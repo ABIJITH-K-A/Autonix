@@ -248,8 +248,8 @@ function sendRegistrationConfirmations(emailDetails) {
           '<div style="height:4px;background:' + accent + '"></div>' +
           '<div style="padding:28px 28px 12px">' +
             '<p style="margin:0 0 10px;color:' + accent + ';font-size:11px;font-weight:700;letter-spacing:2px">REGISTRATION CONFIRMED</p>' +
-            '<h1 style="margin:0 0 14px;font-size:26px;line-height:1.2;color:#fff">You’re on the list, ' + escapeHtml(participant.name) + '!</h1>' +
-            '<p style="margin:0;color:#c2c6cd;font-size:14px;line-height:1.65">Your team registration is confirmed. Keep this email handy; you may need to show it at your college as proof of event participation.</p>' +
+            '<h1 style="margin:0 0 14px;font-size:26px;line-height:1.2;color:#fff">You’re registered for ' + escapeHtml(emailDetails.event) + '!</h1>' +
+            '<p style="margin:0;color:#c2c6cd;font-size:14px;line-height:1.65">Hello ' + escapeHtml(participant.name) + ', your team is confirmed for ' + escapeHtml(emailDetails.competition) + '. Keep this email handy; you may need to show it at your college as proof of event participation.</p>' +
           '</div>' +
           '<div style="margin:16px 28px;padding:16px;border:1px solid #263241;border-radius:10px;background:#0b1119">' +
             '<p style="margin:0 0 8px;color:#8f9baa;font-size:11px;font-weight:700;letter-spacing:1.5px">EVENT DETAILS</p>' +
@@ -267,7 +267,7 @@ function sendRegistrationConfirmations(emailDetails) {
     try {
       MailApp.sendEmail({
         to: participant.email,
-        subject: 'Registration confirmation: ' + emailDetails.event,
+        subject: 'You’re registered for ' + emailDetails.event + ' — ' + emailDetails.competition,
         body,
         htmlBody,
       })

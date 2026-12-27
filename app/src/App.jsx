@@ -228,18 +228,20 @@ function getRegistrationValidationErrors(form) {
 }
 
 function App() {
+  const showConfirmationPreview = import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get('preview') === 'registration-confirmation'
   const [pageEventId, setPageEventId] = useState(getRouteEventId)
   const [expandedCompetitionType, setExpandedCompetitionType] = useState(null)
   const [flippedCompetitionId, setFlippedCompetitionId] = useState(null)
   const [registrationEvent, setRegistrationEvent] = useState(getRouteRegistration)
   const [participants, setParticipants] = useState(() => Array.from({ length: 4 }, emptyParticipant))
-  const [teamSize, setTeamSize] = useState(4)
-  const [teamName, setTeamName] = useState('')
+  const [teamSize, setTeamSize] = useState(showConfirmationPreview ? 3 : 4)
+  const [teamName, setTeamName] = useState(showConfirmationPreview ? 'Velocity Crew' : '')
   const [hoveredEventId, setHoveredEventId] = useState(null)
   const [focusedEventId, setFocusedEventId] = useState(null)
   const [selectedBackgroundId, setSelectedBackgroundId] = useState(null)
-  const [submitted, setSubmitted] = useState(false)
-  const [confirmationEmailStatus, setConfirmationEmailStatus] = useState(null)
+  const [submitted, setSubmitted] = useState(showConfirmationPreview)
+  const [confirmationEmailStatus, setConfirmationEmailStatus] = useState(showConfirmationPreview ? 'sent' : null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [validationErrors, setValidationErrors] = useState([])
@@ -467,7 +469,7 @@ function App() {
 
           {submitted ? (
             <section className="registration-panel success-state" role="status">
-              <div className="success-icon" aria-hidden="true">✓</div>
+              <div className="success-icon" aria-hidden="true"><span className="success-check">✓</span></div>
               <p className="eyebrow">REGISTRATION SAVED</p>
               <h2>Registration received</h2>
               <p>
@@ -519,7 +521,7 @@ function App() {
               <h2>Register your team</h2>
               <div className="registration-team-controls">
                 <label>
-                  Team name
+                  <span className="registration-control-title">Team name</span>
                   <input
                     className="registration-input"
                     type="text"
@@ -534,7 +536,7 @@ function App() {
                   <span className="registration-field-hint">Use a unique name for your team.</span>
                 </label>
                 <label>
-                  Number of team members
+                  <span className="registration-control-title">Number of team members</span>
                   <select
                     className="registration-input"
                     value={teamSize}
