@@ -450,12 +450,14 @@ function App() {
                     className="registration-input"
                     type="text"
                     name="teamName"
+                    placeholder="e.g. Thunder Wheels"
                     maxLength={100}
                     required
                     disabled={isSubmitting}
                     value={teamName}
                     onChange={(inputEvent) => setTeamName(inputEvent.target.value)}
                   />
+                  <span className="registration-field-hint">Use a unique name for your team.</span>
                 </label>
                 <label>
                   Number of team members
@@ -481,15 +483,15 @@ function App() {
                     <legend>Team member {index + 1}</legend>
                     <label>
                       Name
-                      <input type="text" autoComplete="name" maxLength={120} required value={participant.name} onChange={(inputEvent) => updateParticipant(index, 'name', inputEvent.target.value)} />
+                      <input type="text" autoComplete="name" placeholder="e.g. Arun Kumar" maxLength={120} required value={participant.name} onChange={(inputEvent) => updateParticipant(index, 'name', inputEvent.target.value)} />
                     </label>
                     <label>
                       College
-                      <input type="text" maxLength={150} required value={participant.college} onChange={(inputEvent) => updateParticipant(index, 'college', inputEvent.target.value)} />
+                      <input type="text" placeholder="e.g. Kongu Engineering College" maxLength={150} required value={participant.college} onChange={(inputEvent) => updateParticipant(index, 'college', inputEvent.target.value)} />
                     </label>
                     <label>
                       Department
-                      <input type="text" maxLength={120} required value={participant.department} onChange={(inputEvent) => updateParticipant(index, 'department', inputEvent.target.value)} />
+                      <input type="text" placeholder="e.g. Automobile Engineering" maxLength={120} required value={participant.department} onChange={(inputEvent) => updateParticipant(index, 'department', inputEvent.target.value)} />
                     </label>
                     <label>
                       Year
@@ -498,7 +500,7 @@ function App() {
                     {!isZakaraRegistration && (
                       <label>
                         Roll No.
-                        <input type="text" maxLength={60} required value={participant.rollNo} onChange={(inputEvent) => updateParticipant(index, 'rollNo', inputEvent.target.value)} />
+                        <input type="text" placeholder="e.g. 23AU001" maxLength={60} required value={participant.rollNo} onChange={(inputEvent) => updateParticipant(index, 'rollNo', inputEvent.target.value)} />
                       </label>
                     )}
                     <label>
@@ -506,6 +508,7 @@ function App() {
                       <input
                         type="email"
                         autoComplete="email"
+                        placeholder={isZakaraRegistration ? "e.g. name@example.com" : "e.g. name@kongu.edu"}
                         maxLength={254}
                         pattern={isZakaraRegistration ? undefined : '.+@[Kk][Oo][Nn][Gg][Uu][.][Ee][Dd][Uu]'}
                         title={isZakaraRegistration ? undefined : 'Use your @kongu.edu email address.'}
@@ -513,10 +516,14 @@ function App() {
                         value={participant.email}
                         onChange={(inputEvent) => updateParticipant(index, 'email', inputEvent.target.value)}
                       />
+                      <span className="registration-field-hint">
+                        {isZakaraRegistration ? 'Use an active email for updates.' : 'Use your @kongu.edu email address.'}
+                      </span>
                     </label>
                     <label>
                       Mobile No.
-                      <input type="tel" autoComplete="tel" inputMode="tel" pattern="[+\x28\x29 0-9.\x2d]{6,32}" maxLength={32} required value={participant.mobile} onChange={(inputEvent) => updateParticipant(index, 'mobile', inputEvent.target.value)} />
+                      <input type="tel" autoComplete="tel" inputMode="tel" placeholder="e.g. 9876543210" pattern="[+\x28\x29 0-9.\x2d]{6,32}" maxLength={32} required value={participant.mobile} onChange={(inputEvent) => updateParticipant(index, 'mobile', inputEvent.target.value)} />
+                      <span className="registration-field-hint">Enter 6–32 digits or a phone number with +, - or spaces.</span>
                     </label>
                   </fieldset>
                 ))}
@@ -532,12 +539,13 @@ function App() {
                       className="registration-input"
                       name="paymentScreenshotLink"
                       type="url"
-                      placeholder="Paste the Google Drive link to your payment screenshot"
+                      placeholder="https://drive.google.com/file/d/..."
                       pattern="https://.+"
                       maxLength={2048}
                       required
                       disabled={isSubmitting}
                     />
+                    <span className="registration-field-hint">Make sure the Drive link is public or shared with anyone who has the link.</span>
                   </label>
                 </section>
               )}
@@ -809,6 +817,7 @@ function App() {
         </>
       )}
 
+      {!showErrorPage && (
       <footer className="credits-section" aria-labelledby="credits-heading">
         <div className="section-heading credits-heading">
           <h2 id="credits-heading"><span />CREDITS</h2>
@@ -844,6 +853,7 @@ function App() {
           </article>
         </div>
       </footer>
+      )}
 
     </main>
   )
