@@ -43,6 +43,44 @@ function cleanHttpsUrl(value, maxLength) {
   }
 }
 
+function isValidEmail(value, eventId) {
+  if (typeof value !== 'string' || value.length > 254) return false
+
+  const separator = value.lastIndexOf('@')
+  if (separator <= 0 || separator !== value.indexOf('@')) return false
+  const local = value.slice(0, separator)
+  const domain = value.slice(separator + 1)
+  if (
+    local.length > 64 ||
+    local.startsWith('.') ||
+    local.endsWith('.') ||
+    local.includes('..') ||
+    !/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+$/.test(local)
+  ) {
+    return false
+  }
+
+  const labels = domain.split('.')
+  if (
+    labels.length < 2 ||
+    labels[labels.length - 1].length < 2 ||
+    labels.some((label) => (
+      label.length > 63 ||
+      !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label)
+    ))
+  ) {
+    return false
+  }
+
+  return eventId !== 'autonix-2027' || domain.toLowerCase() === 'kongu.edu'
+}
+
+function isValidIndianMobile(value) {
+  if (typeof value !== 'string') return false
+  const compact = value.replace(/[ -]/g, '')
+  return /^(?:\+91)?[6-9]\d{9}$/.test(compact)
+}
+
 function resolveEventAndSheet(eventId, competition) {
   const event = EVENT_DESTINATIONS[eventId]
   if (!event || !event.competitions[competition.toLowerCase()]) return null
@@ -61,9 +99,7 @@ function validateParticipant(value, eventId) {
     email: cleanText(value.email, 254),
     mobile: cleanText(value.mobile, 32),
   }
-  const validEmail = eventId === 'autonix-2027'
-    ? participant.email && /^[^\s@]+@kongu\.edu$/i.test(participant.email)
-    : participant.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participant.email)
+  const validEmail = isValidEmail(participant.email, eventId)
 
   if (
     !participant.name ||
@@ -71,10 +107,8 @@ function validateParticipant(value, eventId) {
     !participant.department ||
     !participant.year ||
     (eventId === 'autonix-2027' && !participant.rollNo) ||
-    !participant.email ||
     !validEmail ||
-    !participant.mobile ||
-    !/^[+()\d.\-\s]{6,32}$/.test(participant.mobile)
+    !isValidIndianMobile(participant.mobile)
   ) {
     return null
   }

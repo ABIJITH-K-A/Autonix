@@ -190,6 +190,44 @@ function httpsUrlValue(value, maxLength) {
   return text && /^https:\/\/\S+$/i.test(text) ? text : ''
 }
 
+function isValidEmail(value, eventId) {
+  if (typeof value !== 'string' || value.length > 254) return false
+
+  const separator = value.lastIndexOf('@')
+  if (separator <= 0 || separator !== value.indexOf('@')) return false
+  const local = value.slice(0, separator)
+  const domain = value.slice(separator + 1)
+  if (
+    local.length > 64 ||
+    local.startsWith('.') ||
+    local.endsWith('.') ||
+    local.includes('..') ||
+    !/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+$/.test(local)
+  ) {
+    return false
+  }
+
+  const labels = domain.split('.')
+  if (
+    labels.length < 2 ||
+    labels[labels.length - 1].length < 2 ||
+    labels.some((label) => (
+      label.length > 63 ||
+      !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label)
+    ))
+  ) {
+    return false
+  }
+
+  return eventId !== 'autonix-2027' || domain.toLowerCase() === 'kongu.edu'
+}
+
+function isValidIndianMobile(value) {
+  if (typeof value !== 'string') return false
+  const compact = value.replace(/[ -]/g, '')
+  return /^(?:\+91)?[6-9]\d{9}$/.test(compact)
+}
+
 function validateParticipant(value, eventId) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const participant = {
@@ -201,19 +239,15 @@ function validateParticipant(value, eventId) {
     email: textValue(value.email, 254),
     mobile: textValue(value.mobile, 32),
   }
-  const validEmail = eventId === 'autonix-2027'
-    ? /^[^\s@]+@kongu\.edu$/i.test(participant.email)
-    : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participant.email)
+  const validEmail = isValidEmail(participant.email, eventId)
   if (
     !participant.name ||
     !participant.college ||
     !participant.department ||
     !participant.year ||
     (eventId === 'autonix-2027' && !participant.rollNo) ||
-    !participant.email ||
     !validEmail ||
-    !participant.mobile ||
-    !/^[+()\d.\-\s]{6,32}$/.test(participant.mobile)
+    !isValidIndianMobile(participant.mobile)
   ) {
     return null
   }

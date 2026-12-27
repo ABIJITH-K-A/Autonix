@@ -522,8 +522,8 @@ function App() {
                     </label>
                     <label>
                       Mobile No.
-                      <input type="tel" autoComplete="tel" inputMode="tel" placeholder="e.g. 9876543210" pattern="[+\x28\x29 0-9.\x2d]{6,32}" maxLength={32} required value={participant.mobile} onChange={(inputEvent) => updateParticipant(index, 'mobile', inputEvent.target.value)} />
-                      <span className="registration-field-hint">Enter 6–32 digits or a phone number with +, - or spaces.</span>
+                      <input type="tel" autoComplete="tel" inputMode="tel" placeholder="e.g. 9876543210" pattern="(?:[+]91(?: |-)?)?[6-9](?:(?: |-)?[0-9]){9}" title="Enter a 10-digit Indian mobile beginning 6–9; you may prefix it with +91." maxLength={32} required value={participant.mobile} onChange={(inputEvent) => updateParticipant(index, 'mobile', inputEvent.target.value)} />
+                      <span className="registration-field-hint">Use a 10-digit Indian mobile beginning 6–9, with an optional +91 prefix.</span>
                     </label>
                   </fieldset>
                 ))}
