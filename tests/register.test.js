@@ -53,9 +53,6 @@ async function submitRegistration(eventId, participant, options = {}) {
       competition: 'Paper Presentation',
       teamName: 'Team Test',
       teamSize: 3,
-      ...(eventId === 'zakara-27'
-        ? { paymentScreenshotLink: 'https://drive.google.com/file/d/testfileid123456/view' }
-        : {}),
       participants: [participant || validParticipant(eventId), validParticipant(eventId), validParticipant(eventId)],
     },
   }

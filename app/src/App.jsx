@@ -399,7 +399,6 @@ function App() {
     setConfirmationEmailStatus(null)
 
     try {
-      const formData = new FormData(formEvent.currentTarget)
       const response = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -410,9 +409,6 @@ function App() {
           teamName,
           teamSize,
           participants: participants.slice(0, teamSize),
-          ...(registrationEvent.eventId === 'zakara-27'
-            ? { paymentScreenshotLink: formData.get('paymentScreenshotLink') }
-            : {}),
         }),
       })
       const result = await response.json().catch(() => null)
@@ -692,21 +688,15 @@ function App() {
                   <h2 id="payment-details-title">Payment</h2>
                   <img src="/events/gpay.jpeg" alt="Google Pay payment QR code" />
                   <p>₹200 per head · ₹{teamSize * 200} for {teamSize} members</p>
-                  <label>
-                    Payment screenshot Drive link
-                    <input
-                      className="registration-input"
-                      name="paymentScreenshotLink"
-                      type="url"
-                      placeholder="https://drive.google.com/file/d/..."
-                      pattern="https://drive[.]google[.]com/(file/d/[A-Za-z0-9_-]{10,}(/view)?/?([?].*)?|open[?]id=[A-Za-z0-9_-]{10,}.*|uc[?].*id=[A-Za-z0-9_-]{10,}.*)"
-                      title="Enter a Google Drive file link, such as drive.google.com/file/d/FILE_ID/view."
-                      maxLength={2048}
-                      required
-                      disabled={isSubmitting}
-                    />
-                    <span className="registration-field-hint">Make sure the Drive link is public or shared with anyone who has the link.</span>
-                  </label>
+                  <p>Upload your payment screenshot to the shared folder before submitting.</p>
+                  <a
+                    className="payment-upload-link"
+                    href="https://drive.google.com/drive/folders/1BBsZx9N3lKHCyOYZvLPv1GkDVVpociyq?usp=sharing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open payment screenshot upload folder
+                  </a>
                 </section>
               )}
               {validationErrors.length > 0 && (

@@ -207,14 +207,10 @@ function getDestination(eventId, competition) {
 function getRegistration(eventId, request, destination, competition) {
   const expectedTeamSizes = [3, 4]
   const teamName = textValue(request.teamName, 100)
-  const paymentScreenshotLink = eventId === 'zakara-27'
-    ? httpsUrlValue(request.paymentScreenshotLink, 2048)
-    : ''
   if (
     (eventId !== 'autonix-2027' && eventId !== 'zakara-27') ||
     !expectedTeamSizes.includes(request.teamSize) ||
     !teamName ||
-    (eventId === 'zakara-27' && !paymentScreenshotLink) ||
     !Array.isArray(request.participants) ||
     request.participants.length !== request.teamSize
   ) {
@@ -248,11 +244,6 @@ function getRegistration(eventId, request, destination, competition) {
       row.push(participants[index] ? safeCell(participants[index][field.key]) : '')
     })
   }
-  if (paymentScreenshotLink) {
-    headers.push('Payment Screenshot Drive Link')
-    row.push(safeCell(paymentScreenshotLink))
-  }
-
   return {
     headers,
     row,
@@ -369,11 +360,6 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
-}
-
-function httpsUrlValue(value, maxLength) {
-  const text = textValue(value, maxLength)
-  return text && /^https:\/\/\S+$/i.test(text) ? text : ''
 }
 
 function isValidEmail(value, eventId) {

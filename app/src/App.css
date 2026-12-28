@@ -2050,14 +2050,23 @@
   font-weight: 800;
 }
 
-.payment-details label {
+.payment-upload-link {
+  display: inline-flex;
+  justify-content: center;
   width: min(100%, 560px);
-  display: grid;
-  gap: 8px;
-  color: #c2c6cd;
-  font-size: 12px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--event-accent) 70%, #fff 30%);
+  border-radius: 8px;
+  color: #f5f8ff;
+  background: color-mix(in srgb, var(--event-accent) 22%, rgba(8, 10, 14, 0.9));
+  font-size: 14px;
   font-weight: 800;
-  text-align: left;
+  text-decoration: none;
+}
+
+.payment-upload-link:hover,
+.payment-upload-link:focus-visible {
+  background: color-mix(in srgb, var(--event-accent) 35%, rgba(8, 10, 14, 0.9));
 }
 
 @media (max-width: 700px) {
