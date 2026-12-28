@@ -655,7 +655,7 @@ function App() {
             <h1>Choose your competition</h1>
             <p className="competition-page-subtitle">Select a pack, tear it open, and pull out the event cards.</p>
             {pageEvent.id === 'zakara-27' && (
-              <p className="competition-page-subtitle">Refreshments and lunch will be provided.</p>
+              <p className="competition-benefit-note">Refreshments and lunch will be provided.</p>
             )}
           </div>
 
