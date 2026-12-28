@@ -947,7 +947,7 @@
   letter-spacing: -1.8px;
 }
 
-.competition-page-heading > p:last-child {
+.competition-page-heading > .competition-page-subtitle {
   margin: 12px 0 0;
   color: #adb3bd;
   font-size: 14px;

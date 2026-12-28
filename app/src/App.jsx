@@ -653,7 +653,10 @@ function App() {
             <p className="eyebrow">{pageEvent.category} · AEA 2027</p>
             <h2>{pageEvent.title}</h2>
             <h1>Choose your competition</h1>
-            <p>Select a pack, tear it open, and pull out the event cards.</p>
+            <p className="competition-page-subtitle">Select a pack, tear it open, and pull out the event cards.</p>
+            {pageEvent.id === 'zakara-27' && (
+              <p className="competition-page-subtitle">Refreshments and lunch will be provided.</p>
+            )}
           </div>
 
           {expandedCompetitionType && (
