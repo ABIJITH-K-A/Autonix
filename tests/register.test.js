@@ -67,20 +67,20 @@ async function submitRegistration(eventId, participant) {
 }
 
 test('accepts a valid Indian mobile with an optional +91 prefix', async () => {
-  const participant = validParticipant('zakara-27')
+  const participant = validParticipant('autonix-2027')
   participant.mobile = '+91 98765-43210'
-  const result = await submitRegistration('zakara-27', participant)
+  const result = await submitRegistration('autonix-2027', participant)
 
   assert.equal(result.statusCode, 200)
-  assert.deepEqual(result.body, { success: true })
+  assert.equal(result.body.success, true)
   assert.equal(result.forwarded, true)
 })
 
 test('rejects invalid Indian mobile numbers before forwarding', async () => {
   for (const mobile of ['1234567890', '5876543210', '----------']) {
-    const participant = validParticipant('zakara-27')
+    const participant = validParticipant('autonix-2027')
     participant.mobile = mobile
-    const result = await submitRegistration('zakara-27', participant)
+    const result = await submitRegistration('autonix-2027', participant)
 
     assert.equal(result.statusCode, 400, mobile)
     assert.equal(result.forwarded, false, mobile)
@@ -89,7 +89,7 @@ test('rejects invalid Indian mobile numbers before forwarding', async () => {
 
 test('rejects malformed email addresses before forwarding', async () => {
   for (const [eventId, email] of [
-    ['zakara-27', 'student@example..com'],
+    ['autonix-2027', 'student@example..com'],
     ['autonix-2027', '..@kongu.edu'],
   ]) {
     const participant = validParticipant(eventId)
@@ -99,6 +99,18 @@ test('rejects malformed email addresses before forwarding', async () => {
     assert.equal(result.statusCode, 400, email)
     assert.equal(result.forwarded, false, email)
   }
+})
+
+test('rejects Zhakara registrations while the event is closed', async () => {
+  const participant = validParticipant('zakara-27')
+  const result = await submitRegistration('zakara-27', participant)
+
+  assert.equal(result.statusCode, 403)
+  assert.deepEqual(result.body, {
+    success: false,
+    error: 'Registration for this event is currently closed.',
+  })
+  assert.equal(result.forwarded, false)
 })
 
 test('preserves the AUTONIX @kongu.edu email requirement', async () => {

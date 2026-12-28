@@ -11,6 +11,7 @@ const events = [
     date: 'FEB 20',
     time: '9:30 AM',
     location: 'Automobile Department',
+    registrationOpen: false,
     description: 'A national-level technical symposium to accelerate, compete, and innovate. Refreshments and lunch will be provided.',
     price: 'Registration fee ₹200 per head',
     poster: '/events/ZAKARA%E2%80%9927%20Neon%20Racing%20Poster.png',
@@ -25,6 +26,7 @@ const events = [
     date: 'JAN 30',
     time: '9:30 AM',
     location: 'Automobile Department',
+    registrationOpen: true,
     description: 'An intra-college technical and non-technical symposium for future innovators.',
     price: 'Registration open',
     poster: '/events/AUTONIX%202027%20Racing%20Championship.png',
@@ -464,10 +466,27 @@ function App() {
           <header className="registration-page-heading">
             <p className="eyebrow">{pageEvent?.title} · TEAM REGISTRATION</p>
             <h1>{registrationEvent.title}</h1>
-            <p>Choose a team of three or four members.</p>
+            <p>
+              {registrationEvent.registrationOpen
+                ? 'Choose a team of three or four members.'
+                : 'Registration for this event is closed for now.'}
+            </p>
           </header>
 
-          {submitted ? (
+          {registrationEvent.registrationOpen === false ? (
+            <section className="registration-panel" role="status">
+              <p className="eyebrow">REGISTRATION CLOSED</p>
+              <h2>Registration is closed for now</h2>
+              <p>Please check back later for updates.</p>
+              <button
+                className="submit-button registration-next-button"
+                type="button"
+                onClick={returnToCompetitionPage}
+              >
+                Back to competitions
+              </button>
+            </section>
+          ) : submitted ? (
             <section className="registration-panel success-state" role="status">
               <div className="success-icon" aria-hidden="true"><span className="success-check">✓</span></div>
               <p className="eyebrow">REGISTRATION SAVED</p>
@@ -762,6 +781,7 @@ function App() {
                         <button
                           className="submit-button competition-register-button"
                           type="button"
+                          disabled={!pageEvent.registrationOpen}
                           onClick={(clickEvent) => {
                             clickEvent.stopPropagation()
                             openRegistration({
@@ -773,7 +793,7 @@ function App() {
                             })
                           }}
                         >
-                          Register
+                          {pageEvent.registrationOpen ? 'Register' : 'Registration closed'}
                         </button>
                       </div>
                     </div>
@@ -885,7 +905,10 @@ function App() {
                   <span><PinIcon />{event.location}</span>
                 </div>
                 <div className="card-footer">
-                  <p className="price"><span className="status-dot" />{event.price}</p>
+                  <p className="price">
+                    <span className="status-dot" />
+                    {event.registrationOpen ? event.price : 'Registration closed for now'}
+                  </p>
                   <button
                     className="view-button view-button--bottom"
                     type="button"

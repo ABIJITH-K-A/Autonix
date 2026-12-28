@@ -1491,6 +1491,10 @@
   transform: none;
 }
 
+.competition-register-button:disabled {
+  cursor: not-allowed;
+}
+
 .registration-error {
   margin: 0;
   padding: 12px;

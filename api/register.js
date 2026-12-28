@@ -1,6 +1,7 @@
 const EVENT_DESTINATIONS = {
   'zakara-27': {
     event: 'ZHAKARA 27',
+    registrationOpen: false,
     competitions: {
       'paper presentation': 'technical',
       'technical quiz': 'technical',
@@ -14,6 +15,7 @@ const EVENT_DESTINATIONS = {
   },
   'autonix-2027': {
     event: 'AUTONIX 2027',
+    registrationOpen: true,
     competitions: {
       'paper presentation': 'technical',
       'technical quiz': 'technical',
@@ -171,6 +173,12 @@ module.exports = async function handler(req, res) {
 
   const eventId = cleanText(body.eventId, 40)
   const competition = typeof body.competition === 'string' ? body.competition.trim() : ''
+  if (eventId && EVENT_DESTINATIONS[eventId]?.registrationOpen === false) {
+    return res.status(403).json({
+      success: false,
+      error: 'Registration for this event is currently closed.',
+    })
+  }
   const destination = eventId && resolveEventAndSheet(eventId, competition)
   let registration
 
