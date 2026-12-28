@@ -1,6 +1,6 @@
 const EVENT_DESTINATIONS = {
   'zakara-27': {
-    event: 'ZAKARA 27',
+    event: 'ZHAKARA 27',
     competitions: {
       'paper presentation': 'technical',
       'technical quiz': 'technical',

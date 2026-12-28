@@ -1,6 +1,6 @@
 const EVENT_DESTINATIONS = {
   'zakara-27': {
-    event: 'ZAKARA 27',
+    event: 'ZHAKARA 27',
     spreadsheetIds: {
       technical: '1_slSZhzfs_H3QoUBp0lbl_I8H6ThiO7qHXjjwGaOnbg',
       'non-technical': '152T6dFDn6Bhpg7_npaZKk0Ob9f1qDJYqpbve9HKeX1Y',
@@ -298,7 +298,7 @@ function sendRegistrationConfirmations(emailDetails) {
       'Please keep these details for your reference. If you have questions, contact the event organizers.',
     ].join('\n')
 
-    const accent = emailDetails.event === 'ZAKARA 27' ? '#338cff' : '#f04432'
+    const accent = emailDetails.event === 'ZHAKARA 27' ? '#338cff' : '#f04432'
     const detailRows = [
       ['Name', participant.name],
       ['Email', participant.email],
