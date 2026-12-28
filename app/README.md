@@ -12,6 +12,7 @@ Each competition in AUTONIX and ZHAKARA has its own registration page. AUTONIX r
 4. In **Project Settings → Script Properties**, add `REGISTRATION_SECRET` with a unique, random secret (at least 32 characters).
 5. For an existing deployment, choose **Deploy → Manage deployments → Edit**, select **New version**, set **Execute as** to you, and set access to **Anyone**. For a first deployment, choose **Deploy → New deployment → Web app** with those settings. Deploy and copy the web app URL; update Vercel's `GOOGLE_APPS_SCRIPT_URL` if the URL changed.
 6. In Vercel project settings, add `GOOGLE_APPS_SCRIPT_URL` with that URL and `GOOGLE_APPS_SCRIPT_SECRET` with the same `REGISTRATION_SECRET` from step 4. Add the variables to each environment you deploy, then redeploy.
+7. Set `ZHAKARA_REGISTRATION_PASSWORD` in Vercel project settings to the private developer password. Keep it server-side and redeploy; do not add it to frontend environment variables.
 
 The secret stays server-side; do not add it to frontend environment variables. Spreadsheet IDs are in the Apps Script source and are not credentials; anyone with access to that source can see them. Restrict spreadsheet sharing to intended accounts—IDs alone do not grant access. Confirmation email failures do not undo a saved registration; the form reports when delivery could not be confirmed. Payment is not verified by the form.
 

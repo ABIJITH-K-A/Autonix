@@ -246,6 +246,10 @@ function App() {
   const [confirmationEmailStatus, setConfirmationEmailStatus] = useState(showConfirmationPreview ? 'sent' : null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [developerPassword, setDeveloperPassword] = useState('')
+  const [isDeveloperUnlocked, setIsDeveloperUnlocked] = useState(false)
+  const [isUnlocking, setIsUnlocking] = useState(false)
+  const [unlockError, setUnlockError] = useState('')
   const [validationErrors, setValidationErrors] = useState([])
   const [showErrorPage, setShowErrorPage] = useState(isErrorRoute)
   const activeBackgroundId = hoveredEventId || focusedEventId || selectedBackgroundId || pageEventId
@@ -265,6 +269,10 @@ function App() {
       setSubmitted(false)
       setConfirmationEmailStatus(null)
       setSubmitError('')
+      setDeveloperPassword('')
+      setIsDeveloperUnlocked(false)
+      setIsUnlocking(false)
+      setUnlockError('')
       setParticipants(Array.from({ length: 4 }, emptyParticipant))
       setTeamSize(4)
       setTeamName('')
@@ -288,6 +296,9 @@ function App() {
     setSubmitted(false)
     setConfirmationEmailStatus(null)
     setSubmitError('')
+    setDeveloperPassword('')
+    setIsDeveloperUnlocked(false)
+    setUnlockError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -298,6 +309,9 @@ function App() {
     setSelectedBackgroundId(event.id)
     setExpandedCompetitionType(null)
     setFlippedCompetitionId(null)
+    setDeveloperPassword('')
+    setIsDeveloperUnlocked(false)
+    setUnlockError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -309,6 +323,9 @@ function App() {
     setSelectedBackgroundId(null)
     setExpandedCompetitionType(null)
     setFlippedCompetitionId(null)
+    setDeveloperPassword('')
+    setIsDeveloperUnlocked(false)
+    setUnlockError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -330,7 +347,41 @@ function App() {
     setSubmitted(false)
     setConfirmationEmailStatus(null)
     setSubmitError('')
+    setDeveloperPassword('')
+    setIsDeveloperUnlocked(false)
+    setUnlockError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  async function unlockZakaraRegistration(formEvent) {
+    formEvent.preventDefault()
+    setIsUnlocking(true)
+    setUnlockError('')
+
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'unlock',
+          eventId: 'zakara-27',
+          registrationPassword: developerPassword,
+        }),
+      })
+      const result = await response.json().catch(() => null)
+
+      if (!response.ok || result?.success !== true) {
+        throw new Error(result?.error || 'Developer access could not be verified.')
+      }
+
+      setIsDeveloperUnlocked(true)
+    } catch (error) {
+      setUnlockError(
+        error instanceof Error ? error.message : 'Developer access could not be verified.',
+      )
+    } finally {
+      setIsUnlocking(false)
+    }
   }
 
   async function submitTeamRegistration(formEvent) {
@@ -355,6 +406,7 @@ function App() {
         body: JSON.stringify({
           eventId: registrationEvent.eventId || 'zakara-27',
           competition: registrationEvent.competition || registrationEvent.title,
+          ...(isZakaraRegistration ? { registrationPassword: developerPassword } : {}),
           teamName,
           teamSize,
           participants: participants.slice(0, teamSize),
@@ -467,24 +519,36 @@ function App() {
             <p className="eyebrow">{pageEvent?.title} · TEAM REGISTRATION</p>
             <h1>{registrationEvent.title}</h1>
             <p>
-              {registrationEvent.registrationOpen
+              {registrationEvent.registrationOpen || (isZakaraRegistration && isDeveloperUnlocked)
                 ? 'Choose a team of three or four members.'
                 : 'Registration for this event is closed for now.'}
             </p>
           </header>
 
-          {registrationEvent.registrationOpen === false ? (
-            <section className="registration-panel" role="status">
-              <p className="eyebrow">REGISTRATION CLOSED</p>
-              <h2>Registration is closed for now</h2>
-              <p>Please check back later for updates.</p>
-              <button
-                className="submit-button registration-next-button"
-                type="button"
-                onClick={returnToCompetitionPage}
-              >
-                Back to competitions
-              </button>
+          {isZakaraRegistration && !isDeveloperUnlocked ? (
+            <section className="registration-panel">
+              <p className="eyebrow">DEVELOPER ACCESS</p>
+              <h2>Unlock Zhakara registration</h2>
+              <p>Enter the developer password to continue.</p>
+              <form className="registration-form" onSubmit={unlockZakaraRegistration}>
+                <label>
+                  Developer password
+                  <input
+                    className="registration-input"
+                    type="password"
+                    autoComplete="current-password"
+                    maxLength={128}
+                    required
+                    disabled={isUnlocking}
+                    value={developerPassword}
+                    onChange={(inputEvent) => setDeveloperPassword(inputEvent.target.value)}
+                  />
+                </label>
+                {unlockError && <p className="registration-error" role="alert">{unlockError}</p>}
+                <button className="submit-button registration-next-button" type="submit" disabled={isUnlocking}>
+                  {isUnlocking ? 'Checking password…' : 'Unlock registration'}
+                </button>
+              </form>
             </section>
           ) : submitted ? (
             <section className="registration-panel success-state" role="status">
@@ -781,7 +845,6 @@ function App() {
                         <button
                           className="submit-button competition-register-button"
                           type="button"
-                          disabled={!pageEvent.registrationOpen}
                           onClick={(clickEvent) => {
                             clickEvent.stopPropagation()
                             openRegistration({
@@ -793,7 +856,7 @@ function App() {
                             })
                           }}
                         >
-                          {pageEvent.registrationOpen ? 'Register' : 'Registration closed'}
+                          {pageEvent.registrationOpen ? 'Register' : 'Developer access'}
                         </button>
                       </div>
                     </div>

@@ -1,3 +1,5 @@
+const { timingSafeEqual } = require('node:crypto')
+
 const EVENT_DESTINATIONS = {
   'zakara-27': {
     event: 'ZHAKARA 27',
@@ -131,6 +133,16 @@ function resolveEventAndSheet(eventId, competition) {
   return { event: event.event }
 }
 
+function isValidZakaraPassword(value) {
+  const expected = process.env.ZHAKARA_REGISTRATION_PASSWORD
+  if (typeof value !== 'string' || !expected || value.length > 128) return false
+
+  const suppliedBuffer = Buffer.from(value)
+  const expectedBuffer = Buffer.from(expected)
+  return suppliedBuffer.length === expectedBuffer.length &&
+    timingSafeEqual(suppliedBuffer, expectedBuffer)
+}
+
 function validateParticipant(value, eventId) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
 
@@ -174,10 +186,26 @@ module.exports = async function handler(req, res) {
   const eventId = cleanText(body.eventId, 40)
   const competition = typeof body.competition === 'string' ? body.competition.trim() : ''
   if (eventId && EVENT_DESTINATIONS[eventId]?.registrationOpen === false) {
-    return res.status(403).json({
-      success: false,
-      error: 'Registration for this event is currently closed.',
-    })
+    if (!process.env.ZHAKARA_REGISTRATION_PASSWORD) {
+      return res.status(503).json({
+        success: false,
+        error: 'Developer access is not configured.',
+      })
+    }
+
+    if (body.action === 'unlock') {
+      if (!isValidZakaraPassword(body.registrationPassword)) {
+        return res.status(403).json({ success: false, error: 'The developer password is incorrect.' })
+      }
+      return res.status(200).json({ success: true })
+    }
+
+    if (!isValidZakaraPassword(body.registrationPassword)) {
+      return res.status(403).json({
+        success: false,
+        error: 'Registration for this event requires developer access.',
+      })
+    }
   }
   const destination = eventId && resolveEventAndSheet(eventId, competition)
   let registration
