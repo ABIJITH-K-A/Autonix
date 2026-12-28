@@ -1460,6 +1460,15 @@
   box-shadow: 0 0 10px rgba(109, 224, 160, 0.65);
 }
 
+.price--closed {
+  color: #ff8274;
+}
+
+.price--closed .status-dot {
+  background: #ff6558;
+  box-shadow: 0 0 10px rgba(255, 101, 88, 0.65);
+}
+
 .submit-button {
   border: 0;
   cursor: pointer;

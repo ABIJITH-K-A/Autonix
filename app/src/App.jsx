@@ -905,9 +905,9 @@ function App() {
                   <span><PinIcon />{event.location}</span>
                 </div>
                 <div className="card-footer">
-                  <p className="price">
-                    <span className="status-dot" />
-                    {event.registrationOpen ? event.price : 'Registration closed for now'}
+                  <p className={`price${event.registrationOpen ? '' : ' price--closed'}`}>
+                    <span className="status-dot" aria-hidden="true" />
+                    {event.registrationOpen ? event.price : 'Registration locked'}
                   </p>
                   <button
                     className="view-button view-button--bottom"
